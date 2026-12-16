@@ -30,6 +30,8 @@ main{max-width:980px;margin:0 auto;padding:24px 16px 40px}
 .c{background:var(--cell);border-radius:10px;min-height:64px;display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:center;font-weight:700;font-size:clamp(13px,2.6vw,19px);letter-spacing:.02em;padding:6px 2px;transition:background .08s,color .08s}
 .c.on{background:var(--ivory);color:var(--deep)}
 .c.sam{box-shadow:inset 3px 0 0 var(--accent)}
+.tv{position:relative;display:inline-block}.tv::before{content:"";position:absolute;left:50%;top:-.42em;width:2px;height:.38em;background:currentColor;transform:translateX(-50%)}
+.kan{font-size:.62em;vertical-align:.9em;opacity:.85;margin-right:1px}
 .k{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .m{position:relative;display:inline-block}
 .m::after{content:"";position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
@@ -121,7 +123,7 @@ const RAAGS={
 const KEYS=[["A3",-12],["A#3",-11],["B3",-10],["C4",-9],["C#4",-8],["D4",-7],["D#4",-6],["E4",-5],["F4",-4],["F#4",-3],["G4",-2],["G#4",-1]];
 const $=id=>document.getElementById(id);
 const parse=t=>{const low=t[0]==="."?1:0,s=t.replace(/[.']/g,""),hi=t.endsWith("'")?1:0;return{s,oct:hi-low}};
-const swar=t=>{const{s,oct}=parse(t);let c=(KOMAL.includes(s)?"k ":"")+(oct<0?"m":oct>0?"t":"");return `<span class="${c.trim()}">${NAME[s]}</span>`};
+const swar=t=>{if(t==="-")return "<span>–</span>";if(t.includes(">")){const[g,m]=t.split(">");return `<span class="kan">${swar(g)}</span>`+swar(m)}const{s,oct}=parse(t);let c=(KOMAL.includes(s)?"k ":s==="M"?"tv ":"")+(oct<0?"m":oct>0?"t":"");return `<span class="${c.trim()}">${NAME[s]}</span>`};
 // Kavan Gunn Pranpat Milo Mayree Maayee — Raag Bhairavi, Teentaal (starts on beat 12).
 // Parts: body = beats 1-11, pickup = beats 12-16. "-" = hold the previous note for that beat.
 const KG={
@@ -136,6 +138,8 @@ const KG={
  t3:[["S","g"],["m","P"],["g","m"],["P","d"],["m","P"],["d","n"],["P","d"],["n","S'"],["n","d"],["P","m"],["g","r"]]
 };
 const cyc=(label,a,b)=>({label,beats:[...a,...b]});
+// Book notation helper: beats separated by spaces, swars within a beat by commas, "-" = hold, "M>g" = kan (grace) of M on g.
+const BT=(label,str)=>({label,beats:str.trim().split(/\s+/).map(b=>b.split(","))});
 const CY={A:cyc("Asthayi",KG.aBody,KG.aMukh),AB:cyc("Asthayi → into Antara",KG.aBody,KG.bPick),
  B1:cyc("Antara 1",KG.b1,KG.b1Pick),B2:cyc("Antara 2 → back to Asthayi",KG.b2,KG.aMukh),B2L:cyc("Antara 2",KG.b2,KG.bPick),
  T1:cyc("Taan 1",KG.t1,KG.aMukh),T2:cyc("Taan 2",KG.t2,KG.aMukh),T3:cyc("Taan 3 (ends on komal RE, as written)",KG.t3,KG.aMukh)};
@@ -148,6 +152,39 @@ RAAGS.shant={name:"Shant Payee (Bilawal bandish)",info:"Shabad: Shant Payee Gur 
  cy:{A:cyc("Asthayi",[["G"],["G","R"],["-"],["G","m"],["G"],["R"],[".N"],["S"],["P"],["P"],["R"],["G"]],[["m"],["D","P"],["m"],["G"]]),
      B:cyc("Antara",[["N"],["N"],["N"],["S'"],["N","S'"],["R'","S'"],["N","D"],["P"],["P"],["P"],["R"],["G"]],[["m"],["D","P","m"],["G","R"],["S"]])},
  forms:{asthayi:{name:"Asthayi",c:["A"]},antara:{name:"Antara",c:["B"]},full:{name:"Full: asthayi 2x, antara 2x",c:["A","A","B","B"]}}};
+
+// Traditional reets as documented in "Gurbani Sangeet", Gian Singh Abbotabad (SGPC, 1961), vol. 1. Transcribed as written; kan notes kept.
+const GSA="Traditional reet as documented in Gurbani Sangeet, Gian Singh Abbotabad (SGPC, 1961)";
+// Raag Asavari, Keharwa, madh lay: Mitth Bolra Ji Har Sajan Suami Mora. Starts on beat 5.
+RAAGS.mitth={name:"Mitth Bolra Ji (Asavari, Keharwa)",info:"Shabad: Mitth Bolra Ji Har Sajan Suami Mora · Raag Asavari (komal Ga, Dha, Ni) · Keharwa, madh lay · starts on beat 5 · "+GSA,andolan:"",taal:"keharwa",start:4,loop:8,
+ cy:{C0:BT("Asthayi","- - - - S R m P"),C1:BT("Asthayi","n>d - - - P d m P"),C2:BT("Asthayi","S' - - - R' g' R' S'"),C3:BT("Asthayi","P d m P d - m P"),
+  C4:BT("Asthayi","m>g g R>S R m>g g R R"),EA:BT("Asthayi (back to start)","S - - - S R m P"),EB:BT("Asthayi → into Antara","S - - - - - S -"),
+  B1:BT("Antara","- g' g' g' R' - S' -"),B2:BT("Antara","n - S' - - - m P"),B3:BT("Antara","P d m P m>g g R>S R"),B4:BT("Antara","m>g g R R S - - -"),
+  B5:BT("Antara → back to Asthayi","- - - - S R m P"),B5B:BT("Antara (again)","- - - - - - S -")},
+ forms:{full:{name:"Full: asthayi 2x, antara 2x",c:["C0","C1","C2","C3","C4","EA","C1","C2","C3","C4","EB","B1","B2","B3","B4","B5B","B1","B2","B3","B4","B5","C1","C2","C3","C4","EA"]},
+  asthayi:{name:"Asthayi",c:["C0","C1","C2","C3","C4","EA"]},antara:{name:"Antara",c:["EB","B1","B2","B3","B4","B5B"],start:6,loop:8}}};
+// Raag Gujri, Teentaal: Parmad Purakh Manopimam (Bhagat Jaidev, ang 526). Asthayi on the rahao line "Keval Ram Naam". Starts on beat 5.
+RAAGS.parmad={name:"Keval Ram Naam (Gujri, Teentaal)",info:"Shabad: Parmad Purakh Manopimam (Bhagat Jaidev), asthayi on Keval Ram Naam Manoramam · Raag Gujri (komal Re, Ga, Dha, tivra Ma, no Pa) · Teentaal · starts on beat 5 · "+GSA,andolan:"",taal:"teentaal",start:4,loop:16,
+ cy:{A0:BT("Asthayi","- - - - M d S' - - d,N S',N d M g g,M g,M"),A1:BT("Asthayi","d - - - M g r S S S S r g - M M"),A2:BT("Asthayi","d - - - M g r S S - - r g - M d"),
+  A3:BT("Asthayi (back to start)","S' - - N d,M d S' - - d,N S',N d M g g,M g,M"),EB:BT("Asthayi → into Antara","S' - - N - - - - d M g - M - d M,d"),
+  B1:BT("Antara","S' - - - - - - - - S',r' g' g' g' - r' -"),B2:BT("Antara","S' - - r' S' N d M M g - - M - - -"),B3:BT("Antara","d - - - - - - - - S',r' g' - - r' - g'"),
+  B4:BT("Antara → back to Asthayi","r',S' S' - - N,d M,d S' - - d,N S',N d M g g,M g,M"),B4B:BT("Antara (again)","r',S' S' - - - - - - d M g - M - d M,d")},
+ forms:{full:{name:"Full: asthayi 2x, antara 2x",c:["A0","A1","A2","A3","A1","A2","EB","B1","B2","B3","B4B","B1","B2","B3","B4","A1","A2","A3"]},
+  asthayi:{name:"Asthayi",c:["A0","A1","A2","A3"]},antara:{name:"Antara",c:["EB","B1","B2","B3","B4B"],start:8,loop:16}}};
+// Raag Dev Gandhari, Rupak: Ik Bin Doosar So Na Chinaar (Patshahi 10). Starts on beat 4.
+RAAGS.ikbin={name:"Ik Bin Doosar (Dev Gandhari, Rupak)",info:"Shabad: Ik Bin Doosar So Na Chinaar (Patshahi 10) · Raag Dev Gandhari · Rupak, 7 matras · starts on beat 4 · "+GSA,andolan:"",taal:"rupak",start:3,loop:7,
+ cy:{A0:BT("Asthayi","- - - G,m P,d P P,d"),A1:BT("Asthayi","m -,P d,P m G S R"),A2:BT("Asthayi","m - - m - R>S -"),A3:BT("Asthayi","R -,m -,m P - D P,D"),
+  A4:BT("Asthayi (back to start)","S' - S',R' N N,S' N>D P,d"),EB:BT("Asthayi → into Antara","S' - S',R' - - - -"),
+  B1:BT("Antara","P P D S' S' S' S'"),B2:BT("Antara","S'>R' S',S' G',R' S' - N D"),B3:BT("Antara","S' -,S' -,S',R' N N,S' N>D D"),
+  B4:BT("Antara → back to Asthayi","P - P,d G,m P,d P P,d"),B4B:BT("Antara (again)","P - P,d - - - -")},
+ forms:{full:{name:"Full: asthayi 2x, antara 2x",c:["A0","A1","A2","A3","A4","A1","A2","A3","EB","B1","B2","B3","B4B","B1","B2","B3","B4","A1","A2","A3","A4"]},
+  asthayi:{name:"Asthayi",c:["A0","A1","A2","A3","A4"]},antara:{name:"Antara",c:["B1","B2","B3","B4B"],start:0,loop:0}}};
+// Sri Raag, Ektaal: Hau Dhadhi Har Prabh Khasam Ka (Sri Raag ki Vaar, ang 91). Starts on beat 5.
+RAAGS.dhadhi={name:"Hau Dhadhi (Sri Raag, Ektaal)",info:"Shabad: Hau Dhadhi Har Prabh Khasam Ka (Sri Raag ki Vaar) · Sri Raag (komal Re, Dha, tivra Ma) · Ektaal, 12 matras · starts on beat 5 · "+GSA,andolan:"",taal:"ektaal",start:4,loop:12,
+ cy:{A0:BT("Asthayi","- - - - S r P P P P P P"),A1:BT("Asthayi","M M P d P - P P M G M M"),A2:BT("Asthayi (back to start)","G r S S S r P P P P P P"),
+  B1:BT("Antara","G r S S S P M G M G P N"),B2:BT("Antara","S' - - r' S' N d P M G G M")},
+ forms:{full:{name:"Full: asthayi 2x, antara 2x",c:["A0","A1","A2","A1","B1","B2","B1","B2","A2","A1","A2"]},
+  asthayi:{name:"Asthayi",c:["A0","A1","A2"]},antara:{name:"Antara",c:["B1","B2"],start:0,loop:0}}};
 
 // Keharwa bandishes built on each lehra: asthayi = the lehra (2 cycles), antara (2 cycles), two dugun taans (2 cycles each).
 const KB={
@@ -177,20 +214,24 @@ for(const[k,b] of Object.entries(KB)){const R=RAAGS[k];
 const TAALS={
  keharwa:{n:8,name:"Keharwa",theka:["Dha","Ge","Na","Ti","Na","Ka","Dhi","Na"],head:["1 (X)","2","3","4","5 (0)","6","7","8"],vib:[0,4]},
  teentaal:{n:16,name:"Teentaal",theka:["Dha","Dhin","Dhin","Dha","Dha","Dhin","Dhin","Dha","Dha","Tin","Tin","Ta","Ta","Dhin","Dhin","Dha"],
-  head:["1 (X)","2","3","4","5 (2)","6","7","8","9 (0)","10","11","12","13 (3)","14","15","16"],vib:[0,4,8,12]}};
+  head:["1 (X)","2","3","4","5 (2)","6","7","8","9 (0)","10","11","12","13 (3)","14","15","16"],vib:[0,4,8,12]},
+ rupak:{n:7,name:"Rupak",theka:["Tin","Tin","Na","Dhi","Na","Dhi","Na"],head:["1 (X/0)","2","3","4 (1)","5","6 (2)","7"],vib:[0,3,5],row:7},
+ ektaal:{n:12,name:"Ektaal",theka:["Dhin","Dhin","Dha","Ti","Tin","Na","Ka","Ta","Dha","Ti","Dhi","Na"],
+  head:["1 (X)","2","3 (0)","4","5 (2)","6","7 (0)","8","9 (3)","10","11 (4)","12"],vib:[0,2,4,6,8,10],row:6}};
+for(const[k,v] of Object.entries(TAALS))v.key=k;
 let LBL=[],SEQ=[],TAAL=TAALS.keharwa,AND="",START=0,LOOP=0;
 function render(){
   const R=RAAGS[st.raag]||RAAGS.darbari;AND=R.andolan;TAAL=TAALS[R.taal||"keharwa"];
   let cycles;
-  if(R.forms){const f=R.forms[st.form]||R.forms.full;cycles=f.c.map(k=>R.cy[k]);START=R.start;LOOP=R.loop;
+  if(R.forms){const f=R.forms[st.form]||R.forms.full;cycles=f.c.map(k=>R.cy[k]);START=f.start??R.start;LOOP=f.loop??R.loop;
     $("formWrap").hidden=false;$("form").innerHTML=Object.entries(R.forms).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");$("form").value=R.forms[st.form]?st.form:"full";}
   else{cycles=[0,1].map(i=>({label:"Cycle "+(i+1),beats:R.lehra.slice(i*8,i*8+8)}));START=0;LOOP=0;$("formWrap").hidden=true}
   SEQ=cycles.flatMap(c=>c.beats);LBL=cycles.flatMap(c=>c.beats.map(()=>c.label));
   $("ttl").textContent=R.name.replace(/ \(.*\)/,"")+" · "+TAAL.name;$("info").textContent=R.info;
   $("sub").textContent=`${TAAL.n} matras · ${SEQ.length/TAAL.n} cycles`;$("note1").textContent=R.composed?"New compositions for practice, not traditional bandishes. ":R.forms?"Notation as written. ":"New composition for practice, not a traditional lehra. ";
   $("raags").innerHTML=Object.entries(RAAGS).map(([k,r])=>`<button data-k="${k}" aria-pressed="${k===st.raag}">${r.name}</button>`).join("");
-  const n=TAAL.n;let idx=0;
-  $("nota").innerHTML=cycles.map(c=>`<div class="row-label">${c.label}</div>`+[...Array(Math.ceil(c.beats.length/8))].map((_,r)=>{const o=(r*8)%n;return `<div class="grid">${TAAL.head.slice(o,o+8).map(h=>`<div class="h">${h}</div>`).join("")}${c.beats.slice(r*8,r*8+8).map((b,i)=>`<div class="c${TAAL.vib.includes(o+i)?" sam":""}" id="b${idx++}">${b[0]==="-"?"–":b.map(swar).join("")}</div>`).join("")}</div>`}).join("")).join("");
+  const n=TAAL.n,W=TAAL.row||8;let idx=0;
+  $("nota").innerHTML=cycles.map(c=>`<div class="row-label">${c.label}</div>`+[...Array(Math.ceil(c.beats.length/W))].map((_,r)=>{const o=(r*W)%n;return `<div class="grid" style="grid-template-columns:repeat(${W},minmax(0,1fr))">${TAAL.head.slice(o,o+W).map(h=>`<div class="h">${h}</div>`).join("")}${c.beats.slice(r*W,r*W+W).map((b,i)=>`<div class="c${TAAL.vib.includes(o+i)?" sam":""}" id="b${idx++}">${b.every(x=>x==="-")?"–":b.map(swar).join("")}</div>`).join("")}</div>`}).join("")).join("");
   lit=-1;
 }
 $("sa").innerHTML=KEYS.map(([n])=>`<option>${n}</option>`).join("");
@@ -289,8 +330,13 @@ const TAN=[-5/12-1,0,0,-1];
 const nxt=i=>i+1<SEQ.length?i+1:LOOP;
 function scheduleBeat(b,t){
   const d=60/st.bpm,notes=SEQ[b],k=notes.length,n=TAAL.n,pos=b%n,sam=pos===0;
-  if(notes[0]!=="-"){let hold=0,j=nxt(b);while(SEQ[j][0]==="-"&&hold<SEQ.length){hold++;j=nxt(j)}
-    notes.forEach((x,i)=>{const s=parse(x).s;reed(freq(x),t+i*d/k,d/k+(i===k-1?hold*d:0),AND.includes(s),sam&&i===0?1.3:1)})}
+  const u=d/k;
+  notes.forEach((x,i)=>{if(x==="-")return;let dur=u,j=i+1;while(j<k&&notes[j]==="-"){dur+=u;j++}
+    // a note at the end of a beat carries on through following holds ("-" beats, or "-" at the start of the next beat)
+    if(j===k){let c=nxt(b),g=0;while(g++<SEQ.length){const nb=SEQ[c];if(nb.every(y=>y==="-")){dur+=d;c=nxt(c);continue}let l=0;while(nb[l]==="-")l++;dur+=l*d/nb.length;break}}
+    const acc=sam&&i===0?1.3:1,t0=t+i*u;
+    if(x.includes(">")){const[gr,mn]=x.split(">"),gd=Math.min(.09,dur*.3);reed(freq(gr),t0,gd,false,acc);reed(freq(mn),t0+gd,dur-gd,AND.includes(parse(mn).s),1)}
+    else reed(freq(x),t0,dur,AND.includes(parse(x).s),acc)});
   if(st.inst==="ag"&&st.onL&&BANK.fl?.ready)sampled(saHz(),t,d*.97,false,.55,[[1,1,2500]]);
   const bol=TAAL.theka[pos],real=TB.na&&TB.ge&&TB.ti&&TB.ka&&TB.tin;
   (real?REAL:BOL)[bol](t);if(sam)bell(t);
@@ -306,8 +352,8 @@ function tick(){
 }
 // timer in a worker: not slowed down like page timers when the tab is in the background
 let worker=null;try{worker=new Worker(URL.createObjectURL(new Blob(["let i;onmessage=e=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),25)}"],{type:"text/javascript"})));worker.onmessage=()=>{if(playing)tick()}}catch(e){worker=null}
-const MARK={keharwa:{0:"Sam (X)",4:"Khali (0)"},teentaal:{0:"Sam (X)",4:"Tali (2)",8:"Khali (0)",12:"Tali (3)"}};
-function showCount(b){const p=b%TAAL.n,mk=(MARK[TAAL===TAALS.teentaal?"teentaal":"keharwa"])[p];
+const MARK={keharwa:{0:"Sam (X)",4:"Khali (0)"},teentaal:{0:"Sam (X)",4:"Tali (2)",8:"Khali (0)",12:"Tali (3)"},rupak:{0:"Sam (X/0)",3:"Tali (1)",5:"Tali (2)"},ektaal:{0:"Sam (X)",2:"Khali (0)",4:"Tali (2)",6:"Khali (0)",8:"Tali (3)",10:"Tali (4)"}};
+function showCount(b){const p=b%TAAL.n,mk=(MARK[TAAL.key]||{})[p];
   $("cNum").textContent=p+1;$("cNum").className=p===0?"sam":"";$("cMark").textContent=mk||"Matra "+(p+1);
   $("cInfo").textContent=`${LBL[b]||""} · beat ${b+1} of ${SEQ.length}`}
 function draw(){
