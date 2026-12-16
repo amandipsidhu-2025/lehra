@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lehra player</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b0c18">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="A simple lehra (nagma) player for tabla practice. It loops a melody on real recorded harmonium or violin in Keharwa taal, with a choice of raags (Darbari Kanada, Miyan ki Malhar, Bhairavi, Asa, Des) and teentaal bandishes in Bhairavi and Bilawal with asthayi, antara and taans, with an optional tabla theka and tanpura drone, adjustable tempo and Sa, and an 8-matra notation grid that lights up the current beat. Works like a pocket lehra machine.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -268,6 +272,7 @@ $("inst").onchange=e=>{st.inst=e.target.value;save();$("load").textContent="";lo
 try{init();loadBank(st.inst);loadTabla()}catch(e){}
 ["vL","vT","vD"].forEach(k=>$(k).oninput=e=>{st[k]=+e.target.value;vol();save()});
 ["onL","onT","onD","onB"].forEach(k=>$(k).onchange=e=>{st[k]=e.target.checked;vol();save()});
+if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
 document.addEventListener("visibilitychange",async()=>{if(playing&&!document.hidden){try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}});
 }
 </script>
