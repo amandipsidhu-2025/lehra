@@ -227,14 +227,14 @@ async function loadBank(k){
 function sampled(f,t,dur,andolan,acc=1){
   const b=BANK[st.inst],m=69+12*Math.log2(f/440)+12*(OCT[st.inst]||0);
   const s=b.list.reduce((a,x)=>Math.abs(x.m-m)<Math.abs(a.m-m)?x:a);
-  const ps=st.inst==="ps",end=t+dur,rel=.08,pk=(st.inst==="v"?.9:ps?.8:.7)*acc,rate=2**((m-s.m)/12);
+  const ps=st.inst==="ps",end=t+dur,rel=.08,pk=(st.inst==="v"?.9:ps?.75:.7)*acc,rate=2**((m-s.m)/12);
   const g=ctx.createGain();g.connect(gL);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.015);g.gain.setValueAtTime(pk,end);g.gain.linearRampToValueAtTime(0,end+rel);
-  // bowed psaltery: soften the bright top and add a quiet octave-down layer for body
-  const layers=ps?[{r:rate,v:1,lp:2400},{r:rate/2,v:.45,lp:900}]:[{r:rate,v:1}];
+  // bowed psaltery: dark lowpass, a slightly detuned double for a rustic, earthy width, and a strong octave-down layer for body
+  const layers=ps?[{r:rate,v:1,lp:1500},{r:rate*2**(8/1200),v:.35,lp:1300},{r:rate/2,v:.75,lp:800}]:[{r:rate,v:1}];
   const srcs=layers.map(L=>{const src=ctx.createBufferSource();src.buffer=s.buf;src.playbackRate.value=L.r;src.detune.value=-s.c;
     let node=src;if(L.lp){const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=L.lp;lp.Q.value=.5;node.connect(lp);node=lp;
-      if(L.v===1){const pe=ctx.createBiquadFilter();pe.type="peaking";pe.frequency.value=3200;pe.Q.value=.8;pe.gain.value=-6;node.connect(pe);node=pe}}
+      if(L.v===1){const pe=ctx.createBiquadFilter();pe.type="peaking";pe.frequency.value=2500;pe.Q.value=.7;pe.gain.value=-9;node.connect(pe);node=pe}}
     const lg=ctx.createGain();lg.gain.value=L.v;node.connect(lg);lg.connect(g);return src});
   if(andolan){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=1.8;lg.gain.value=16;l.connect(lg);srcs.forEach(src=>{lg.connect(src.detune);src.detune.value=-12-s.c});l.start(t);l.stop(end+rel)}
   srcs.forEach(src=>{src.start(t,s.off);src.stop(end+rel+.02)});
