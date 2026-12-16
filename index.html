@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2b0c18">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="A simple lehra (nagma) player for tabla practice. It loops a melody on real recorded harmonium or violin in Keharwa taal, with a choice of raags (Darbari Kanada, Miyan ki Malhar, Bhairavi, Asa, Des) and teentaal bandishes in Bhairavi and Bilawal with asthayi, antara and taans, with an optional tabla theka and tanpura drone, adjustable tempo and Sa, and an 8-matra notation grid that lights up the current beat. Works like a pocket lehra machine.">
+<meta name="claude:search" content="A simple lehra (nagma) player for tabla practice. It loops a melody on real recorded harmonium or violin in Keharwa taal, with full Keharwa bandishes (asthayi, antara, taans) in Darbari Kanada, Miyan ki Malhar, Bhairavi, Asa and Des and teentaal bandishes in Bhairavi and Bilawal with asthayi, antara and taans, with an optional tabla theka and tanpura drone, adjustable tempo and Sa, and an 8-matra notation grid that lights up the current beat. Works like a pocket lehra machine.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -134,6 +134,29 @@ RAAGS.shant={name:"Shant Payee (Bilawal bandish)",info:"Shabad: Shant Payee Gur 
  cy:{A:cyc("Asthayi",[["G"],["G","R"],["-"],["G","m"],["G"],["R"],[".N"],["S"],["P"],["P"],["R"],["G"]],[["m"],["D","P"],["m"],["G"]]),
      B:cyc("Antara",[["N"],["N"],["N"],["S'"],["N","S'"],["R'","S'"],["N","D"],["P"],["P"],["P"],["R"],["G"]],[["m"],["D","P","m"],["G","R"],["S"]])},
  forms:{asthayi:{name:"Asthayi",c:["A"]},antara:{name:"Antara",c:["B"]},full:{name:"Full: asthayi 2x, antara 2x",c:["A","A","B","B"]}}};
+
+// Keharwa bandishes built on each lehra: asthayi = the lehra (2 cycles), antara (2 cycles), two dugun taans (2 cycles each).
+const KB={
+ darbari:{B:[["m","P"],["n","S'"],["S'"],["-"],["d","n"],["S'","R'"],["S'"],["d","n"],["P"],["m","P"],["d","n"],["P","m"],["P","g"],["m","R"],["S"],[".d",".n"]],
+  T1:[[".n","S"],["R","g"],["m","R"],["S",".n"],["S","R"],["g","m"],["P","d"],["n","P"],["m","P"],["d","n"],["S'","n"],["d","P"],["m","P"],["g","m"],["R","S"],[".d",".n"]],
+  T2:[["m","P"],["d","n"],["P","m"],["P","g"],["m","R"],["S","R"],["g","m"],["R","S"],[".n","S"],["R","g"],["m","P"],["d","n"],["P","m"],["g","m"],["R","S"],[".d",".n"]]},
+ malhar:{B:[["m","P"],["n","D"],["N","S'"],["S'"],["n","P"],["m","P"],["n","D"],["N","S'"],["R'","S'"],["n","P"],["m","P"],["g","m"],["R","P"],["m","P"],["g","m"],["R",".N"]],
+  T1:[["R","P"],["m","P"],["n","D"],["N","S'"],["n","P"],["m","P"],["g","m"],["R","S"],[".n",".D"],[".N","S"],["R","P"],["m","P"],["n","P"],["g","m"],["R","S"],[".D",".N"]],
+  T2:[["S","R"],["P","m"],["R","P"],["m","P"],["n","D"],["N","S'"],["S'","n"],["P","m"],["P","m"],["g","m"],["R","S"],["R","P"],["P","n"],["P","m"],["g","m"],["R",".N"]]},
+ bhairavi:{B:[["m","P"],["d","n"],["S'"],["S'","r'"],["n","d"],["P","d"],["m","P"],["d","n"],["S'","n"],["d","P"],["m","g"],["r","g"],["m","P"],["g","m"],["m","g"],["r",".n"]],
+  T1:[["S","r"],["g","m"],["P","d"],["n","S'"],["n","d"],["P","m"],["g","r"],["S",".n"],["S","g"],["m","P"],["g","m"],["P","d"],["m","P"],["d","P"],["m","g"],["r",".n"]],
+  T2:[["S","g"],["m","P"],["g","m"],["P","d"],["m","P"],["d","n"],["P","d"],["n","S'"],["n","d"],["P","m"],["g","r"],["S",".n"],["S","r"],["g","m"],["m","g"],["r",".n"]]},
+ asa:{B:[["m","P"],["D","S'"],["S'"],["R'","S'"],["N","D"],["P","D"],["S'"],["N","D"],["P","m"],["G","R"],["G","m"],["P","D"],["P","m"],["G","m"],["G","R"],[".D"]],
+  T1:[["S","R"],["m","P"],["D","S'"],["N","D"],["P","m"],["G","R"],["S","R"],["m","P"],["D","P"],["m","G"],["R","m"],["P","D"],["S'","N"],["D","P"],["m","G"],["R",".D"]],
+  T2:[["R","m"],["P","D"],["P","m"],["G","R"],["m","P"],["D","S'"],["D","P"],["m","G"],["R","S"],[".D","S"],["R","m"],["P","D"],["N","D"],["P","m"],["G","R"],[".D"]]},
+ des:{B:[["m","P"],["N","S'"],["S'"],["R'","S'"],["n","D"],["P","D"],["m","P"],["N","S'"],["n","D"],["P","m"],["G","R"],["m","P"],["D","m"],["G","R"],["R","G"],[".N"]],
+  T1:[["S","R"],["m","P"],["N","S'"],["n","D"],["P","m"],["G","R"],["R","m"],["P","N"],["S'","n"],["D","P"],["m","G"],["R","G"],[".N","S"],["R","m"],["G","R"],["G",".N"]],
+  T2:[["R","m"],["P","N"],["S'","R'"],["S'","n"],["D","P"],["m","G"],["R","P"],["m","G"],["R","G"],[".N","S"],["R","m"],["P","N"],["S'","n"],["D","P"],["m","G"],["R",".N"]]}
+};
+for(const[k,b] of Object.entries(KB)){const R=RAAGS[k];
+  R.cy={A:{label:"Asthayi (the lehra)",beats:R.lehra},B:{label:"Antara",beats:b.B},T1:{label:"Taan 1 (dugun)",beats:b.T1},T2:{label:"Taan 2 (dugun)",beats:b.T2}};
+  R.forms={full:{name:"Full: asthayi 2x, antara 2x, taans",c:["A","A","B","B","T1","T2"]},asthayi:{name:"Asthayi only (lehra)",c:["A"]},antara:{name:"Antara",c:["B"]}};
+  R.start=0;R.loop=0;R.composed=true;}
 const TAALS={
  keharwa:{n:8,name:"Keharwa",theka:["Dha","Ge","Na","Ti","Na","Ka","Dhi","Na"],head:["1 (X)","2","3","4","5 (0)","6","7","8"],vib:[0,4]},
  teentaal:{n:16,name:"Teentaal",theka:["Dha","Dhin","Dhin","Dha","Dha","Dhin","Dhin","Dha","Dha","Tin","Tin","Ta","Ta","Dhin","Dhin","Dha"],
@@ -147,10 +170,10 @@ function render(){
   else{cycles=[0,1].map(i=>({label:"Cycle "+(i+1),beats:R.lehra.slice(i*8,i*8+8)}));START=0;LOOP=0;$("formWrap").hidden=true}
   SEQ=cycles.flatMap(c=>c.beats);
   $("ttl").textContent=R.name.replace(/ \(.*\)/,"")+" · "+TAAL.name;$("info").textContent=R.info;
-  $("sub").textContent=`${TAAL.n} matras · ${cycles.length} cycles`;$("note1").textContent=R.forms?"Notation as written. ":"New composition for practice, not a traditional lehra. ";
+  $("sub").textContent=`${TAAL.n} matras · ${SEQ.length/TAAL.n} cycles`;$("note1").textContent=R.composed?"New compositions for practice, not traditional bandishes. ":R.forms?"Notation as written. ":"New composition for practice, not a traditional lehra. ";
   $("raags").innerHTML=Object.entries(RAAGS).map(([k,r])=>`<button data-k="${k}" aria-pressed="${k===st.raag}">${r.name}</button>`).join("");
   const n=TAAL.n;let idx=0;
-  $("nota").innerHTML=cycles.map(c=>`<div class="row-label">${c.label}</div>`+[...Array(n/8)].map((_,r)=>`<div class="grid">${TAAL.head.slice(r*8,r*8+8).map(h=>`<div class="h">${h}</div>`).join("")}${c.beats.slice(r*8,r*8+8).map((b,i)=>`<div class="c${TAAL.vib.includes(r*8+i)?" sam":""}" id="b${idx++}">${b[0]==="-"?"–":b.map(swar).join("")}</div>`).join("")}</div>`).join("")).join("");
+  $("nota").innerHTML=cycles.map(c=>`<div class="row-label">${c.label}</div>`+[...Array(Math.ceil(c.beats.length/8))].map((_,r)=>{const o=(r*8)%n;return `<div class="grid">${TAAL.head.slice(o,o+8).map(h=>`<div class="h">${h}</div>`).join("")}${c.beats.slice(r*8,r*8+8).map((b,i)=>`<div class="c${TAAL.vib.includes(o+i)?" sam":""}" id="b${idx++}">${b[0]==="-"?"–":b.map(swar).join("")}</div>`).join("")}</div>`}).join("")).join("");
   lit=-1;
 }
 $("sa").innerHTML=KEYS.map(([n])=>`<option>${n}</option>`).join("");
