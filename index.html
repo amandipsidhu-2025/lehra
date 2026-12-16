@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lehra player</title>
+<meta name="claude:search" content="A simple lehra (nagma) player for tabla practice. It loops a melody on real recorded harmonium or violin in Keharwa taal, with a choice of raags (Darbari Kanada, Miyan ki Malhar, Bhairavi, Asa, Des) and teentaal bandishes in Bhairavi and Bilawal with asthayi, antara and taans, with an optional tabla theka and tanpura drone, adjustable tempo and Sa, and an 8-matra notation grid that lights up the current beat. Works like a pocket lehra machine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b0c18;--deep:#1c0610;--ivory:#f6ecd9;--ink:#f6ecd9;--muted:#d9bfc6;--accent:#ff8fab;--cell:#3d1424}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:400 clamp(32px,6vw,48px)/1.05 "Rozha One",serif;margin:0}
+button,select,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:980px;margin:0 auto;padding:24px 16px 40px}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.sub{color:var(--muted);margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.h{font-size:13px;color:var(--muted);text-align:center;padding:2px 0}
+.c{background:var(--cell);border-radius:10px;min-height:64px;display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:center;font-weight:700;font-size:clamp(13px,2.6vw,19px);letter-spacing:.02em;padding:6px 2px;transition:background .08s,color .08s}
+.c.on{background:var(--ivory);color:var(--deep)}
+.c.sam{box-shadow:inset 3px 0 0 var(--accent)}
+.k{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.m{position:relative;display:inline-block}
+.m::after{content:"";position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.t{position:relative;display:inline-block}
+.t::before{content:"";position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.row-label{font-size:13px;color:var(--muted);margin:14px 0 4px}
+.raags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.raags button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #6b2a40;background:var(--cell);color:var(--ink);font-weight:600;cursor:pointer}
+.raags button[aria-pressed=true]{background:var(--accent);color:var(--deep);border-color:var(--accent)}
+</style>
+<main>
+<div class="raags" id="raags" role="group" aria-label="Raag"></div>
+<div class="top"><h1 id="ttl">Darbari Kanada · Keharwa</h1><span class="sub" id="sub"></span></div>
+<p class="sub" id="info"></p>
+<p class="sub"><span id="note1"></span>Komal swars are underlined, a dot below means mandra, a dot above means taar, – means hold.</p>
+<div id="nota"></div>
+
+<style>
+.ctl{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 20px;align-items:center;background:var(--deep);border-radius:16px;padding:18px}
+#play{grid-row:span 2;width:96px;height:96px;border-radius:50%;border:0;background:var(--accent);color:var(--deep);font-weight:700;font-size:18px;cursor:pointer}
+#play:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+.bpm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bpm b{font-size:34px;line-height:1;font-variant-numeric:tabular-nums;min-width:3ch}
+.sq{width:44px;height:44px;border-radius:10px;border:1px solid #6b2a40;background:var(--cell);color:var(--ink);font-size:22px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--accent);height:44px}
+.opts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px}
+.opt label{display:flex;align-items:center;gap:8px;font-weight:600}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+select{height:44px;border-radius:10px;background:var(--cell);color:var(--ink);border:1px solid #6b2a40;padding:0 10px;font-size:16px}
+.note{color:var(--muted);font-size:13px;margin-top:14px}
+@media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr)}#play{grid-row:auto;justify-self:center}}
+</style>
+<section class="ctl">
+<button id="play" aria-pressed="false">Play</button>
+<div class="bpm"><button class="sq" id="minus" aria-label="Slower">−</button><b id="bv">80</b><span>BPM</span><button class="sq" id="plus" aria-label="Faster">+</button></div>
+<input type="range" id="bpm" min="30" max="300" value="80" aria-label="Tempo">
+<div class="opts">
+<div class="opt"><label for="sa">Sa</label><select id="sa"></select></div>
+<div class="opt" id="formWrap" hidden><label for="form">Section</label><select id="form"></select></div>
+<div class="opt"><label for="inst">Instrument</label><select id="inst"><option value="h">Harmonium (real)</option><option value="v">Violin (real)</option><option value="s">Synth</option></select><div id="load" class="note" style="margin:4px 0 0"></div></div>
+<div class="opt"><label><input type="checkbox" id="onL" checked>Lehra</label><input type="range" id="vL" min="0" max="100" value="70" aria-label="Harmonium volume"></div>
+<div class="opt"><label><input type="checkbox" id="onT" checked>Tabla theka</label><input type="range" id="vT" min="0" max="100" value="60" aria-label="Tabla volume"></div>
+<div class="opt"><label><input type="checkbox" id="onB" checked>Bell on sam</label></div>
+<div class="opt"><label><input type="checkbox" id="onD" checked>Tanpura</label><input type="range" id="vD" min="0" max="100" value="45" aria-label="Tanpura volume"></div>
+</div>
+</section>
+<p class="note">Harmonium, violin, tabla and the sam bell are real recordings; the dayan is tuned to your Sa. The tanpura is still generated in the browser. Use headphones or a speaker for the tabla's bass. Komal Ga and Dha get a slow andolan.</p>
+<p class="note">Samples: harmonium recorded by Donya Quick at Yale's Euterpea Studio (public domain, Freesound pack 330410); violin from VSCO 2 Community Edition (public domain); both edited and shared by Nicholaus Brosowsky in <a href="https://github.com/nbrosowsky/tonejs-instruments" style="color:var(--accent)">tonejs-instruments</a> (CC BY 3.0), trimmed here. Tabla strokes by dio_333 and bell by AlaskaRobotics on Freesound (public domain), as bundled with <a href="https://github.com/sonic-pi-net/sonic-pi" style="color:var(--accent)">Sonic Pi</a>.</p>
+</main>
+
+<script>
+{
+const NOTE={S:0,r:1,R:2,g:3,G:4,m:5,M:6,P:7,d:8,D:9,n:10,N:11};
+const NAME={S:"SA",r:"RE",R:"RE",g:"GA",G:"GA",m:"MA",M:"MA",P:"PA",d:"DHA",D:"DHA",n:"NI",N:"NI"};
+const KOMAL="rgdn";
+// Each lehra: 2 cycles of Keharwa (8 matras each); each beat lists its swars.
+// Lowercase r g d n = komal, m = shuddha Ma, M = tivra Ma; "." prefix = mandra, "'" suffix = taar.
+const RAAGS={
+ darbari:{name:"Darbari Kanada",info:"Asavari thaat · komal Ga, Dha, Ni · andolan on Ga and Dha · night",andolan:"gd",
+  lehra:[["S"],[".n","S"],["R","g"],["g","m"],["R","g"],["m","P"],["d"],["d","n"],
+         ["P"],["d","n"],["P","m"],["P","g"],["g","m"],["R","g"],["m","R"],[".d",".n"]]},
+ malhar:{name:"Miyan ki Malhar",info:"Kafi thaat · komal Ga, both Ni (n D N S) · andolan on Ga · monsoon",andolan:"g",
+  lehra:[["S"],["R","P"],["m","P"],["g","m"],["R","P"],["m","P"],["n","D"],["N"],
+         ["S'"],["n","P"],["m","P"],["g"],["g","m"],["R","P"],["g","m"],["R",".N"]]},
+ bhairavi:{name:"Bhairavi",info:"Bhairavi thaat · komal Re, Ga, Dha, Ni · morning",andolan:"",
+  lehra:[["S"],["r","g"],["m","P"],["d","P"],["m","g"],["m","P"],["P","d"],["n"],
+         ["S'"],["n","d"],["P","m"],["g","m"],["P","m"],["g","r"],["m","g"],["r",".n"]]},
+ asa:{name:"Asa",info:"Gurmat raag, Bilawal thaat · Ga and Ni left out going up (S R m P D S) · morning",andolan:"",
+  lehra:[["S"],["R","m"],["P"],["D","P"],["m","G"],["R","m"],["P"],["D"],
+         ["S'"],["N","D"],["P"],["D","P"],["P","m"],["G","m"],["G","R"],[".D"]]},
+ des:{name:"Des",info:"Khamaj thaat · up S R m P N S, down with komal Ni · R G .N S · night",andolan:"",
+  lehra:[["S"],["R","m"],["P"],["m","G"],["R","m"],["P"],["m","P"],["N"],
+         ["S'"],["n","D"],["P"],["D","P"],["m","G"],["R","P"],["R","G"],[".N"]]}
+};
+const KEYS=[["A3",-12],["A#3",-11],["B3",-10],["C4",-9],["C#4",-8],["D4",-7],["D#4",-6],["E4",-5],["F4",-4],["F#4",-3],["G4",-2],["G#4",-1]];
+const $=id=>document.getElementById(id);
+const parse=t=>{const low=t[0]==="."?1:0,s=t.replace(/[.']/g,""),hi=t.endsWith("'")?1:0;return{s,oct:hi-low}};
+const swar=t=>{const{s,oct}=parse(t);let c=(KOMAL.includes(s)?"k ":"")+(oct<0?"m":oct>0?"t":"");return `<span class="${c.trim()}">${NAME[s]}</span>`};
+// Kavan Gunn Pranpat Milo Mayree Maayee — Raag Bhairavi, Teentaal (starts on beat 12).
+// Parts: body = beats 1-11, pickup = beats 12-16. "-" = hold the previous note for that beat.
+const KG={
+ aBody:[["P"],["P","n"],["d"],["P"],["g"],["R"],["g","P"],["m"],["g","r"],["S"],["-"]],
+ aMukh:[["S"],[".n"],["S"],["g"],["m"]],
+ bPick:[["m"],["g"],["m"],["d"],["n"]],
+ b1:[["S'"],["-"],["-"],["-"],["n"],["n"],["S'"],["S'"],["n","r'"],["S'","n"],["d","P"]],
+ b1Pick:[["P"],["-"],["P","m"],["-"],["P"]],
+ b2:[["n"],["-"],["d"],["P"],["g"],["R"],["g","P"],["m"],["g","r"],["S"],["-"]],
+ t1:[[".n","S"],["g","m"],["P","d"],["P"],["g","m"],["P","d"],["n","d"],["P"],["g","m"],["g","r"],["S"]],
+ t2:[["P","d"],["P","n"],["d","P"],["m","P"],["g","m"],["n","d"],["P","m"],["g","m"],["g","m"],["g","r"],["S"]],
+ t3:[["S","g"],["m","P"],["g","m"],["P","d"],["m","P"],["d","n"],["P","d"],["n","S'"],["n","d"],["P","m"],["g","r"]]
+};
+const cyc=(label,a,b)=>({label,beats:[...a,...b]});
+const CY={A:cyc("Asthayi",KG.aBody,KG.aMukh),AB:cyc("Asthayi → into Antara",KG.aBody,KG.bPick),
+ B1:cyc("Antara 1",KG.b1,KG.b1Pick),B2:cyc("Antara 2 → back to Asthayi",KG.b2,KG.aMukh),B2L:cyc("Antara 2",KG.b2,KG.bPick),
+ T1:cyc("Taan 1",KG.t1,KG.aMukh),T2:cyc("Taan 2",KG.t2,KG.aMukh),T3:cyc("Taan 3 (ends on komal RE, as written)",KG.t3,KG.aMukh)};
+const FORMS={asthayi:{name:"Asthayi",c:["A","A"]},antara:{name:"Antara",c:["B2L","B1","B2L"]},
+ full:{name:"Full: asthayi, antara, taans",c:["A","A","AB","B1","B2","A","T1","T2","T3"]}};
+RAAGS.kavan={name:"Kavan Gunn (Bhairavi bandish)",info:"Bandish: Kavan Gunn Pranpat Milo Mayree Maayee · Raag Bhairavi · Teentaal · starts on beat 12",andolan:"",taal:"teentaal",cy:CY,forms:FORMS,start:11,loop:16};
+// Shant Payee Gur Satgur — Raag Bilawal, Teentaal (starts on sam). All swars shuddh.
+// Octaves assumed where the source had no marks: asthayi beat 7 NI = mandra; antara beat 4 SA = taar.
+RAAGS.shant={name:"Shant Payee (Bilawal bandish)",info:"Shabad: Shant Payee Gur Satgur · Raag Bilawal · Teentaal · starts on sam · as sung by Bhai Hariqbal Singh & Bhai Kishanpal Singh",andolan:"",taal:"teentaal",start:0,loop:0,
+ cy:{A:cyc("Asthayi",[["G"],["G","R"],["-"],["G","m"],["G"],["R"],[".N"],["S"],["P"],["P"],["R"],["G"]],[["m"],["D","P"],["m"],["G"]]),
+     B:cyc("Antara",[["N"],["N"],["N"],["S'"],["N","S'"],["R'","S'"],["N","D"],["P"],["P"],["P"],["R"],["G"]],[["m"],["D","P","m"],["G","R"],["S"]])},
+ forms:{asthayi:{name:"Asthayi",c:["A"]},antara:{name:"Antara",c:["B"]},full:{name:"Full: asthayi, antara",c:["A","A","B","A"]}}};
+const TAALS={
+ keharwa:{n:8,name:"Keharwa",theka:["Dha","Ge","Na","Ti","Na","Ka","Dhi","Na"],head:["1 (X)","2","3","4","5 (0)","6","7","8"],vib:[0,4]},
+ teentaal:{n:16,name:"Teentaal",theka:["Dha","Dhin","Dhin","Dha","Dha","Dhin","Dhin","Dha","Dha","Tin","Tin","Ta","Ta","Dhin","Dhin","Dha"],
+  head:["1 (X)","2","3","4","5 (2)","6","7","8","9 (0)","10","11","12","13 (3)","14","15","16"],vib:[0,4,8,12]}};
+let SEQ=[],TAAL=TAALS.keharwa,AND="",START=0,LOOP=0;
+function render(){
+  const R=RAAGS[st.raag]||RAAGS.darbari;AND=R.andolan;TAAL=TAALS[R.taal||"keharwa"];
+  let cycles;
+  if(R.forms){const f=R.forms[st.form]||R.forms.full;cycles=f.c.map(k=>R.cy[k]);START=R.start;LOOP=R.loop;
+    $("formWrap").hidden=false;$("form").innerHTML=Object.entries(R.forms).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");$("form").value=R.forms[st.form]?st.form:"full";}
+  else{cycles=[0,1].map(i=>({label:"Cycle "+(i+1),beats:R.lehra.slice(i*8,i*8+8)}));START=0;LOOP=0;$("formWrap").hidden=true}
+  SEQ=cycles.flatMap(c=>c.beats);
+  $("ttl").textContent=R.name.replace(/ \(.*\)/,"")+" · "+TAAL.name;$("info").textContent=R.info;
+  $("sub").textContent=`${TAAL.n} matras · ${cycles.length} cycles`;$("note1").textContent=R.forms?"Notation as written. ":"New composition for practice, not a traditional lehra. ";
+  $("raags").innerHTML=Object.entries(RAAGS).map(([k,r])=>`<button data-k="${k}" aria-pressed="${k===st.raag}">${r.name}</button>`).join("");
+  const n=TAAL.n;let idx=0;
+  $("nota").innerHTML=cycles.map(c=>`<div class="row-label">${c.label}</div>`+[...Array(n/8)].map((_,r)=>`<div class="grid">${TAAL.head.slice(r*8,r*8+8).map(h=>`<div class="h">${h}</div>`).join("")}${c.beats.slice(r*8,r*8+8).map((b,i)=>`<div class="c${TAAL.vib.includes(r*8+i)?" sam":""}" id="b${idx++}">${b[0]==="-"?"–":b.map(swar).join("")}</div>`).join("")}</div>`).join("")).join("");
+  lit=-1;
+}
+$("sa").innerHTML=KEYS.map(([n])=>`<option>${n}</option>`).join("");
+
+let st={form:"full",raag:"darbari",inst:"h",bpm:80,sa:"C#4",vL:70,vT:60,vD:45,onL:true,onT:true,onD:true,onB:true};
+try{Object.assign(st,JSON.parse(localStorage.getItem("lehra1")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("lehra1",JSON.stringify(st))}catch(e){}};
+$("bpm").value=st.bpm;$("bv").textContent=st.bpm;$("sa").value=st.sa;
+["vL","vT","vD"].forEach(k=>$(k).value=st[k]);["onL","onT","onD","onB"].forEach(k=>$(k).checked=st[k]);
+
+let lit=-1;render();
+$("raags").onclick=e=>{const b=e.target.closest("button");if(!b)return;const was=playing;if(was)stop();st.raag=b.dataset.k;save();render();if(was)start()};
+let ctx,gL,gT,gD,gB,noise,timer,raf,lock,playing=false,beat=0,nextT=0,tanT=0,tanI=0,queue=[];
+const saHz=()=>440*2**(KEYS.find(k=>k[0]===st.sa)[1]/12);
+const freq=t=>{const{s,oct}=parse(t);return saHz()*2**(NOTE[s]/12+oct)};
+const vol=()=>{if(!ctx)return;gL.gain.value=st.onL?st.vL/100*.5:0;gT.gain.value=st.onT?st.vT/100*.9:0;gD.gain.value=st.onD?st.vD/100*.6:0;gB.gain.value=1};
+
+function init(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+  [gL,gT,gD,gB]=[0,1,2,3].map(()=>{const g=ctx.createGain();g.connect(comp);return g});
+  noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);
+  const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  vol();
+}
+function env(g,t,peak,att,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec)}
+const SAMP={h:"A2 A3 A4 As2 As3 As4 B2 B3 B4 C2 C3 C4 C5 Cs2 Cs3 Cs4 Cs5 D2 D3 D4 D5 Ds2 Ds3 Ds4 E2 E3 E4 F2 F3 F4 Fs2 Fs3 G2 G3 G4 Gs2 Gs3 Gs4",
+            v:"A3 A4 A5 A6 C4 C5 C6 C7 E4 E5 E6 G3 G4 G5 G6"};
+const BANK={},PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const midiOf=n=>PC[n[0]]+(n[1]==="s"?1:0)+12*(+n.slice(-1)+1);
+async function loadBank(k){
+  if(BANK[k]||k==="s")return;BANK[k]={ready:false,list:[]};
+  const names=SAMP[k].split(" ");let done=0;
+  const show=()=>{if(st.inst===k)$("load").textContent=done<names.length?`Loading ${k==="h"?"harmonium":"violin"}… ${done}/${names.length}`:""};show();
+  await Promise.all(names.map(async n=>{
+    try{const buf=await ctx.decodeAudioData(await (await fetch(`s/${k}/${n}.mp3`)).arrayBuffer());
+      const d=buf.getChannelData(0),w=Math.floor(buf.sampleRate*.01);let mx=0,rms=[];
+      for(let i=0;i+w<Math.min(d.length,buf.sampleRate*1.5);i+=w){let s=0;for(let j=i;j<i+w;j++)s+=d[j]*d[j];s=Math.sqrt(s/w);rms.push(s);mx=Math.max(mx,s)}
+      const on=Math.max(0,rms.findIndex(x=>x>mx*.3)-2)*.01;
+      BANK[k].list.push({m:midiOf(n),buf,off:on});
+    }catch(e){}
+    done++;show();
+  }));
+  BANK[k].ready=BANK[k].list.length>0;show();
+}
+function sampled(f,t,dur,andolan,acc=1){
+  const b=BANK[st.inst],m=69+12*Math.log2(f/440);
+  const s=b.list.reduce((a,x)=>Math.abs(x.m-m)<Math.abs(a.m-m)?x:a);
+  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=s.buf;src.playbackRate.value=2**((m-s.m)/12);
+  src.connect(g);g.connect(gL);const end=t+dur,pk=(st.inst==="v"?.9:.7)*acc;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.015);g.gain.setValueAtTime(pk,end);g.gain.linearRampToValueAtTime(0,end+.08);
+  if(andolan){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=1.8;lg.gain.value=16;l.connect(lg);lg.connect(src.detune);src.detune.value=-12;l.start(t);l.stop(end+.1)}
+  src.start(t,s.off);src.stop(end+.1);
+}
+function reed(f,t,dur,andolan,acc=1){
+  if(st.inst!=="s"&&BANK[st.inst]?.ready)return sampled(f,t,dur,andolan,acc);
+  const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2600;lp.connect(g);g.connect(gL);
+  const os=[0,7].map(dt=>{const o=ctx.createOscillator();o.type="sawtooth";o.frequency.value=f;o.detune.value=dt;o.connect(lp);return o});
+  const end=t+dur;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.025);g.gain.setValueAtTime(.22,end-.01);g.gain.linearRampToValueAtTime(0,end+.06);
+  if(andolan){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=1.8;lg.gain.value=16;l.connect(lg);os.forEach(o=>{lg.connect(o.detune);o.detune.value-=12});l.start(t);l.stop(end+.1)}
+  os.forEach(o=>{o.start(t);o.stop(end+.1)});
+}
+function tone(f,t,peak,dec,type="sine",f2){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+.3);o.connect(g);g.connect(gT);env(g,t,peak,.004,dec);o.start(t);o.stop(t+dec+.05)}
+function hiss(t,type,fq,peak,dec){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type=type;f.frequency.value=fq;s.connect(f);f.connect(g);g.connect(gT);env(g,t,peak,.002,dec);s.start(t);s.stop(t+dec+.05)}
+const na=(t,a=1)=>{const f=saHz();tone(f,t,.35*a,.35);tone(f*2,t,.12*a,.2);hiss(t,"highpass",3000,.15*a,.02)};
+const ge=(t,a=1)=>{tone(110,t,.7*a,.55,"sine",72);tone(220,t,.22*a,.35,"sine",150);tone(330,t,.1*a,.25,"sine",220)};
+const TB={};
+async function loadTabla(){await Promise.all(["na","tin","ge","ti","ka","bell"].map(async n=>{try{TB[n]=await ctx.decodeAudioData(await (await fetch(`s/t/${n}.wav`)).arrayBuffer())}catch(e){}}))}
+function hit(n,t,v,tune,out=gT){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=TB[n];if(tune)s.playbackRate.value=saHz()/279;g.gain.value=v;s.connect(g);g.connect(out);s.start(t)}
+const bell=t=>{if(!st.onB)return;if(TB.bell)hit("bell",t,.35,false,gB);else[2637,3951].forEach((f,i)=>tone(f,t,i?.05:.08,.7))};
+const REAL={Dha:t=>{hit("na",t,1.1,1);hit("ge",t,1)},Dhin:t=>{hit("tin",t,.85,1);hit("ge",t,.85)},Tin:t=>hit("tin",t,.7,1),Ta:t=>hit("na",t,.75,1),Ge:t=>hit("ge",t,.75),Na:t=>hit("na",t,.7,1),Ti:t=>hit("ti",t,.7),Ka:t=>hit("ka",t,.6),Dhi:t=>{hit("tin",t,.9,1);hit("ge",t,.9)}};
+const BOL={Dha:t=>{na(t,1.35);ge(t,1.3)},Dhin:t=>{tone(saHz(),t,.3,.6);ge(t)},Tin:t=>tone(saHz(),t,.3,.6),Ta:t=>na(t,.8),Ge:t=>ge(t,.8),Na:t=>na(t,.8),Ti:t=>hiss(t,"bandpass",2800,.35,.05),Ka:t=>hiss(t,"lowpass",450,.6,.06),Dhi:t=>{tone(saHz(),t,.3,.6);ge(t)}};
+function pluck(f,t){const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1600;lp.connect(g);g.connect(gD);
+  [1,1.0025].forEach(m=>{const o=ctx.createOscillator();o.type="sawtooth";o.frequency.value=f*m;o.connect(lp);o.start(t);o.stop(t+4)});env(g,t,.12,.01,3.6)}
+const TAN=[-5/12-1,0,0,-1];
+
+const nxt=i=>i+1<SEQ.length?i+1:LOOP;
+function scheduleBeat(b,t){
+  const d=60/st.bpm,notes=SEQ[b],k=notes.length,n=TAAL.n,pos=b%n,sam=pos===0;
+  if(notes[0]!=="-"){let hold=0,j=nxt(b);while(SEQ[j][0]==="-"&&hold<SEQ.length){hold++;j=nxt(j)}
+    notes.forEach((x,i)=>{const s=parse(x).s;reed(freq(x),t+i*d/k,d/k+(i===k-1?hold*d:0),AND.includes(s),sam&&i===0?1.3:1)})}
+  const bol=TAAL.theka[pos],real=TB.na&&TB.ge&&TB.ti&&TB.ka&&TB.tin;
+  (real?REAL:BOL)[bol](t);if(sam)bell(t);
+}
+function tick(){
+  const ahead=ctx.currentTime+.15;
+  while(nextT<ahead){scheduleBeat(beat,nextT);queue.push({b:beat,t:nextT});nextT+=60/st.bpm;beat=nxt(beat)}
+  while(tanT<ahead){pluck(saHz()*2**TAN[tanI],tanT);tanT+=1.1;tanI=(tanI+1)%4}
+}
+function draw(){
+  while(queue.length>1&&queue[1].t<=ctx.currentTime)queue.shift();
+  const q=queue[0];if(q&&q.t<=ctx.currentTime&&q.b!==lit){$("b"+lit)?.classList.remove("on");const el=$("b"+q.b);el.classList.add("on");if(q.b%TAAL.n===0||lit<0)el.scrollIntoView({block:"nearest",behavior:"smooth"});lit=q.b}
+  raf=requestAnimationFrame(draw);
+}
+async function start(){
+  if(!ctx)init();await ctx.resume();
+  beat=START;queue=[];nextT=tanT=ctx.currentTime+.12;tanI=0;
+  timer=setInterval(tick,25);tick();draw();playing=true;
+  $("play").textContent="Stop";$("play").setAttribute("aria-pressed","true");
+  try{lock=await navigator.wakeLock?.request("screen")}catch(e){}
+}
+function stop(){
+  clearInterval(timer);cancelAnimationFrame(raf);playing=false;
+  $("b"+lit)?.classList.remove("on");lit=-1;
+  const t=ctx.currentTime;[gL,gT,gD,gB].forEach(g=>{g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08)});
+  setTimeout(vol,150);
+  $("play").textContent="Play";$("play").setAttribute("aria-pressed","false");
+  try{lock?.release()}catch(e){}
+}
+$("play").onclick=()=>playing?stop():start();
+const setB=v=>{st.bpm=Math.max(30,Math.min(300,v));$("bpm").value=st.bpm;$("bv").textContent=st.bpm;save()};
+$("bpm").oninput=e=>setB(+e.target.value);
+$("minus").onclick=()=>setB(st.bpm-2);$("plus").onclick=()=>setB(st.bpm+2);
+$("sa").onchange=e=>{st.sa=e.target.value;save()};
+$("form").onchange=e=>{st.form=e.target.value;save();const was=playing;if(was)stop();render();if(was)start()};
+$("inst").value=st.inst;
+$("inst").onchange=e=>{st.inst=e.target.value;save();$("load").textContent="";loadBank(st.inst)};
+try{init();loadBank(st.inst);loadTabla()}catch(e){}
+["vL","vT","vD"].forEach(k=>$(k).oninput=e=>{st[k]=+e.target.value;vol();save()});
+["onL","onT","onD","onB"].forEach(k=>$(k).onchange=e=>{st[k]=e.target.checked;vol();save()});
+document.addEventListener("visibilitychange",async()=>{if(playing&&!document.hidden){try{lock=await navigator.wakeLock?.request("screen")}catch(e){}}});
+}
+</script>
+</body>
+</html>
