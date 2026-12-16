@@ -241,7 +241,7 @@ async function loadBank(k){
     try{const buf=await ctx.decodeAudioData(await (await fetch(`s/${k}/${n}.mp3`)).arrayBuffer());
       const d=buf.getChannelData(0),w=Math.floor(buf.sampleRate*.01);let mx=0,rms=[];
       for(let i=0;i+w<Math.min(d.length,buf.sampleRate*(WIN[k]||1.5));i+=w){let s=0;for(let j=i;j<i+w;j++)s+=d[j]*d[j];s=Math.sqrt(s/w);rms.push(s);mx=Math.max(mx,s)}
-      const on=Math.max(0,rms.findIndex(x=>x>mx*(TH[k]||.3))-2)*.01;
+      const on=Math.max(0,rms.findIndex(x=>x>mx*(TH[k]||.05))-1)*.01; // start 10 ms before the note becomes audible, same for every sample
       BANK[k].list.push({m:midiOf(n),buf,off:on,c:(CENTS[k]||{})[n]||0});
     }catch(e){}
     done++;show();
@@ -295,29 +295,36 @@ function scheduleBeat(b,t){
   const bol=TAAL.theka[pos],real=TB.na&&TB.ge&&TB.ti&&TB.ka&&TB.tin;
   (real?REAL:BOL)[bol](t);if(sam)bell(t);
 }
+// Look further ahead when the page is hidden (screen off / other app): browsers slow timers down then.
 function tick(){
-  const ahead=ctx.currentTime+.15;
+  const now=ctx.currentTime,ahead=now+(document.hidden?1.5:.3);
+  // a beat whose time has already passed is skipped, never played late, so the beat grid stays exact
+  while(nextT<now-.005){nextT+=60/st.bpm;beat=nxt(beat)}
   while(nextT<ahead){scheduleBeat(beat,nextT);queue.push({b:beat,t:nextT});nextT+=60/st.bpm;beat=nxt(beat)}
+  while(tanT<now-.005)tanT+=1.1;
   while(tanT<ahead){pluck(saHz()*2**TAN[tanI],tanT);tanT+=1.1;tanI=(tanI+1)%4}
 }
+// timer in a worker: not slowed down like page timers when the tab is in the background
+let worker=null;try{worker=new Worker(URL.createObjectURL(new Blob(["let i;onmessage=e=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),25)}"],{type:"text/javascript"})));worker.onmessage=()=>{if(playing)tick()}}catch(e){worker=null}
 const MARK={keharwa:{0:"Sam (X)",4:"Khali (0)"},teentaal:{0:"Sam (X)",4:"Tali (2)",8:"Khali (0)",12:"Tali (3)"}};
 function showCount(b){const p=b%TAAL.n,mk=(MARK[TAAL===TAALS.teentaal?"teentaal":"keharwa"])[p];
   $("cNum").textContent=p+1;$("cNum").className=p===0?"sam":"";$("cMark").textContent=mk||"Matra "+(p+1);
   $("cInfo").textContent=`${LBL[b]||""} · beat ${b+1} of ${SEQ.length}`}
 function draw(){
-  while(queue.length>1&&queue[1].t<=ctx.currentTime)queue.shift();
-  const q=queue[0];if(q&&q.t<=ctx.currentTime&&q.b!==lit){$("b"+lit)?.classList.remove("on");const el=$("b"+q.b);el.classList.add("on");if($("notaBox").open&&(q.b%TAAL.n===0||lit<0))el.scrollIntoView({block:"nearest",behavior:"smooth"});lit=q.b;showCount(q.b)}
+  const heard=ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0);
+  while(queue.length>1&&queue[1].t<=heard)queue.shift();
+  const q=queue[0];if(q&&q.t<=heard&&q.b!==lit){$("b"+lit)?.classList.remove("on");const el=$("b"+q.b);el.classList.add("on");if($("notaBox").open&&(q.b%TAAL.n===0||lit<0))el.scrollIntoView({block:"nearest",behavior:"smooth"});lit=q.b;showCount(q.b)}
   raf=requestAnimationFrame(draw);
 }
 async function start(){
   if(!ctx)init();await ctx.resume();
   beat=START;queue=[];nextT=tanT=ctx.currentTime+.12;tanI=0;
-  timer=setInterval(tick,25);tick();draw();playing=true;
+  playing=true;if(worker)worker.postMessage(1);else timer=setInterval(tick,25);tick();draw();
   $("play").textContent="Stop";$("play").setAttribute("aria-pressed","true");
   try{lock=await navigator.wakeLock?.request("screen")}catch(e){}
 }
 function stop(){
-  clearInterval(timer);cancelAnimationFrame(raf);playing=false;
+  if(worker)worker.postMessage(0);clearInterval(timer);cancelAnimationFrame(raf);playing=false;
   $("b"+lit)?.classList.remove("on");lit=-1;$("cNum").textContent="–";$("cNum").className="";$("cMark").textContent="Matra";$("cInfo").textContent="Press Play";
   const t=ctx.currentTime;[gL,gT,gD,gB].forEach(g=>{g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08)});
   setTimeout(vol,150);
