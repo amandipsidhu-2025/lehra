@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2b0c18">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="A simple lehra (nagma) player for tabla practice. It loops a melody on real recorded harmonium or violin in Keharwa taal, with full Keharwa bandishes (asthayi, antara, taans) in Darbari Kanada, Miyan ki Malhar, Bhairavi, Asa, Des and Mand and teentaal bandishes in Bhairavi and Bilawal with asthayi, antara and taans, with an optional tabla theka and tanpura drone, adjustable tempo and Sa, and an 8-matra notation grid that lights up the current beat. Works like a pocket lehra machine.">
+<meta name="claude:search" content="A lehra (nagma) player for tabla and kirtan practice: Keharwa lehras and bandishes in six raags, plus traditional Gurbani Sangeet reets in Keharwa, Teentaal, Rupak and Ektaal, on real recorded harmonium, violin, cello, psaltery or flute, with tabla theka, tanpura, tempo and Sa controls, a taal filter, and a notation grid that lights up the current beat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,60 +38,69 @@ main{max-width:980px;margin:0 auto;padding:24px 16px 40px}
 .t{position:relative;display:inline-block}
 .t::before{content:"";position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
 .row-label{font-size:13px;color:var(--muted);margin:14px 0 4px}
-.raags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.raags button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #6b2a40;background:var(--cell);color:var(--ink);font-weight:600;cursor:pointer}
-.raags button[aria-pressed=true]{background:var(--accent);color:var(--deep);border-color:var(--accent)}
 </style>
-<main>
-<div class="raags" id="raags" role="group" aria-label="Raag"></div>
-<div class="top"><h1 id="ttl">Darbari Kanada · Keharwa</h1><span class="sub" id="sub"></span></div>
-<p class="sub" id="info"></p>
-<p class="sub"><span id="note1"></span>Komal swars are underlined, a dot below means mandra, a dot above means taar, – means hold.</p>
 <style>
-.counter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;background:var(--deep);border-radius:16px;padding:14px 18px;margin:6px 0 14px}
-.counter b{grid-row:span 2;font:400 clamp(56px,12vw,84px)/1 "Rozha One",serif;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
-.counter b.sam{color:var(--accent)}
-#cMark{font-weight:700;font-size:18px}#cInfo{color:var(--muted);font-size:15px}
-details.nota>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;list-style:none}
-details.nota>summary::-webkit-details-marker{display:none}
-details.nota>summary::before{content:"▸";margin-right:10px;transition:transform .15s}
-details.nota[open]>summary::before{transform:rotate(90deg)}
-</style>
-<div class="counter" aria-live="off"><b id="cNum">–</b><span id="cMark">Matra</span><span id="cInfo">Press Play</span></div>
-<details class="nota" id="notaBox"><summary>Show notation</summary><div id="nota"></div></details>
-
-<style>
-.ctl{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 20px;align-items:center;background:var(--deep);border-radius:16px;padding:18px}
-#play{grid-row:span 2;width:96px;height:96px;border-radius:50%;border:0;background:var(--accent);color:var(--deep);font-weight:700;font-size:18px;cursor:pointer}
-#play:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
-.bpm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.bpm b{font-size:34px;line-height:1;font-variant-numeric:tabular-nums;min-width:3ch}
-.sq{width:44px;height:44px;border-radius:10px;border:1px solid #6b2a40;background:var(--cell);color:var(--ink);font-size:22px;cursor:pointer}
-input[type=range]{width:100%;accent-color:var(--accent);height:44px}
-.opts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px}
+main{padding-bottom:150px}
+.taals{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.taals button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #6b2a40;background:var(--cell);color:var(--ink);font-weight:600;cursor:pointer}
+.taals button[aria-pressed=true]{background:var(--accent);color:var(--deep);border-color:var(--accent)}
+.pick{height:52px;font-size:17px;font-weight:600;margin-bottom:18px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#sub{margin:6px 0 10px}
+.fold{border-top:1px solid #4a1a2c}
+.fold>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"▸";margin-right:10px;transition:transform .15s}
+.fold[open]>summary::before{transform:rotate(90deg)}
+.fold>div,.fold>p{margin:0 0 16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px}
 .opt label{display:flex;align-items:center;gap:8px;font-weight:600}
 .opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:40px}
 select{width:100%;max-width:100%;height:44px;border-radius:10px;background:var(--cell);color:var(--ink);border:1px solid #6b2a40;padding:0 10px;font-size:16px}
-.note{color:var(--muted);font-size:13px;margin-top:14px}
-@media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr)}#play{grid-row:auto;justify-self:center}}
+.note{color:var(--muted);font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:1px solid #4a1a2c;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar>div{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.cnt{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
+.cnt b{grid-row:span 2;font:400 44px/1 "Rozha One",serif;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.cnt b.sam{color:var(--accent)}
+#cMark{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cInfo{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tempo{display:flex;align-items:center;gap:6px}
+.tempo b{font-size:20px;min-width:2.6ch;text-align:center;font-variant-numeric:tabular-nums}
+.sq{width:40px;height:40px;border-radius:10px;border:1px solid #6b2a40;background:var(--cell);color:var(--ink);font-size:20px;cursor:pointer}
+#play{width:64px;height:64px;flex:none;border-radius:50%;border:0;background:var(--accent);color:var(--deep);font-weight:700;font-size:15px;cursor:pointer}
+#play:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+@media(max-width:380px){.tempo .unit{display:none}}
 </style>
-<section class="ctl">
-<button id="play" aria-pressed="false">Play</button>
-<div class="bpm"><button class="sq" id="minus" aria-label="Slower">−</button><b id="bv">80</b><span>BPM</span><button class="sq" id="plus" aria-label="Faster">+</button></div>
-<input type="range" id="bpm" min="30" max="300" value="80" aria-label="Tempo">
+<main>
+<div class="taals" id="taals" role="group" aria-label="Taal"></div>
+<label for="pick" class="vh">Lehra or shabad</label><select id="pick" class="pick"></select>
+<h1 id="ttl"></h1>
+<p class="sub" id="sub"></p>
+<div class="opt" id="formWrap" hidden style="margin-bottom:14px"><label for="form">Section</label><select id="form"></select></div>
+<details class="nota fold" id="notaBox"><summary>Show notation</summary><div id="nota"></div></details>
+<details class="fold" id="soundBox"><summary>Sound</summary>
 <div class="opts">
 <div class="opt"><label for="sa">Sa</label><select id="sa"></select></div>
-<div class="opt" id="formWrap" hidden><label for="form">Section</label><select id="form"></select></div>
 <div class="opt"><label for="inst">Instrument</label><select id="inst"><option value="h">Harmonium (real)</option><option value="v">Violin (real)</option><option value="c">Cello (sarangi-like)</option><option value="pp">Plucked psaltery (santoor-like)</option><option value="fl">Flute (bansuri-like)</option><option value="ag">Algoza (two-flute stand-in)</option><option value="s">Synth</option></select><div id="load" class="note" style="margin:4px 0 0"></div></div>
-<div class="opt"><label><input type="checkbox" id="onL" checked>Lehra</label><input type="range" id="vL" min="0" max="100" value="70" aria-label="Harmonium volume"></div>
+<div class="opt"><label for="bpm">Tempo</label><input type="range" id="bpm" min="30" max="300" value="80"></div>
+<div class="opt"><label><input type="checkbox" id="onL" checked>Lehra</label><input type="range" id="vL" min="0" max="100" value="70" aria-label="Lehra volume"></div>
 <div class="opt"><label><input type="checkbox" id="onT" checked>Tabla theka</label><input type="range" id="vT" min="0" max="100" value="60" aria-label="Tabla volume"></div>
-<div class="opt"><label><input type="checkbox" id="onB" checked>Bell on sam</label></div>
 <div class="opt"><label><input type="checkbox" id="onD" checked>Tanpura</label><input type="range" id="vD" min="0" max="100" value="45" aria-label="Tanpura volume"></div>
-</div>
-</section>
-<p class="note">Harmonium, violin, bowed and plucked psaltery, flute, tabla and the sam bell are real recordings. The algoza is a stand-in built from two flutes; the psalteries play an octave higher, softened, with a lower layer for body; the dayan is tuned to your Sa. The tanpura is still generated in the browser. Use headphones or a speaker for the tabla's bass. Komal Ga and Dha get a slow andolan.</p>
+<div class="opt"><label><input type="checkbox" id="onB" checked>Bell on sam</label></div>
+</div></details>
+<details class="fold"><summary>About this raag</summary><div><p class="sub" id="info"></p><p class="sub"><span id="note1"></span>Komal swars are underlined, a tick above MA means tivra, a dot below means mandra, a dot above means taar, a small swar before another is a kan (grace note), – means hold.</p></div></details>
+<details class="fold"><summary>About this player</summary><div>
+<p class="note">Harmonium, violin, cello, plucked psaltery, flute, tabla and the sam bell are real recordings. The algoza is a stand-in built from two flutes; the psaltery plays an octave higher, softened, with a lower layer for body; the dayan is tuned to your Sa. The tanpura is generated in the browser. Use headphones or a speaker for the tabla's bass.</p>
 <p class="note">Samples: harmonium recorded by Donya Quick at Yale's Euterpea Studio (public domain, Freesound pack 330410); violin, cello and flute from VSCO 2 Community Edition (public domain), the flute via <a href="https://github.com/Goodboycat/instrument-tones" style="color:var(--accent)">instrument-tones</a>; both edited and shared by Nicholaus Brosowsky in <a href="https://github.com/nbrosowsky/tonejs-instruments" style="color:var(--accent)">tonejs-instruments</a> (CC BY 3.0), trimmed here. Plucked psaltery from the Versilian Community Sample Library (<a href="https://github.com/sgossner/VCSL" style="color:var(--accent)">VCSL</a>, public domain), level-matched here. Tabla strokes by dio_333 and bell by AlaskaRobotics on Freesound (public domain), as bundled with <a href="https://github.com/sonic-pi-net/sonic-pi" style="color:var(--accent)">Sonic Pi</a>.</p>
+<p class="note">The Gurbani Sangeet reets are traditional compositions as documented in Gurbani Sangeet by Gian Singh Abbotabad (SGPC, 1961), vol. 1.</p></div></details>
 </main>
+<div class="bar"><div>
+<div class="cnt" aria-live="off"><b id="cNum">–</b><span id="cMark">Matra</span><span id="cInfo">Press Play</span></div>
+<div class="tempo"><button class="sq" id="minus" aria-label="Slower">−</button><b id="bv">80</b><span class="unit note">BPM</span><button class="sq" id="plus" aria-label="Faster">+</button></div>
+<button id="play" aria-pressed="false">Play</button>
+</div></div>
 
 <script>
 {
@@ -220,6 +229,17 @@ const TAALS={
   head:["1 (X)","2","3 (0)","4","5 (2)","6","7 (0)","8","9 (3)","10","11 (4)","12"],vib:[0,2,4,6,8,10],row:6}};
 for(const[k,v] of Object.entries(TAALS))v.key=k;
 let LBL=[],SEQ=[],TAAL=TAALS.keharwa,AND="",START=0,LOOP=0;
+// picker labels: [title, raag line]
+const LAB={darbari:["Darbari Kanada",""],malhar:["Miyan ki Malhar",""],bhairavi:["Bhairavi",""],asa:["Asa",""],des:["Des",""],mand:["Mand",""],
+ kavan:["Kavan Gunn","Raag Bhairavi"],shant:["Shant Payee","Raag Bilawal"],
+ mitth:["Mitth Bolra Ji","Raag Asavari"],parmad:["Keval Ram Naam","Raag Gujri"],ikbin:["Ik Bin Doosar","Raag Dev Gandhari"],dhadhi:["Hau Dhadhi","Sri Raag"]};
+const GROUPS=[["Lehras",["darbari","malhar","bhairavi","asa","des","mand"]],["Bandishes",["kavan","shant"]],["Gurbani Sangeet reets",["mitth","parmad","ikbin","dhadhi"]]];
+function renderPick(){
+  const f=st.taalF||"all",ok=k=>f==="all"||(RAAGS[k].taal||"keharwa")===f;
+  const used=[...new Set(Object.values(RAAGS).map(r=>r.taal||"keharwa"))],order=["keharwa","teentaal","rupak","ektaal"].filter(t=>used.includes(t));
+  $("taals").innerHTML=[["all","All"],...order.map(t=>[t,TAALS[t].name])].map(([t,n])=>`<button data-t="${t}" aria-pressed="${t===f}">${n}</button>`).join("");
+  $("pick").innerHTML=GROUPS.map(([g,ks])=>{const o=ks.filter(ok);return o.length?`<optgroup label="${g}">${o.map(k=>`<option value="${k}">${LAB[k][0]}${LAB[k][1]?" · "+LAB[k][1].replace("Raag ",""):""}${f==="all"?" · "+TAALS[RAAGS[k].taal||"keharwa"].name:""}</option>`).join("")}</optgroup>`:""}).join("");
+  $("pick").value=st.raag}
 function render(){
   const R=RAAGS[st.raag]||RAAGS.darbari;AND=R.andolan;TAAL=TAALS[R.taal||"keharwa"];
   let cycles;
@@ -227,9 +247,9 @@ function render(){
     $("formWrap").hidden=false;$("form").innerHTML=Object.entries(R.forms).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");$("form").value=R.forms[st.form]?st.form:"full";}
   else{cycles=[0,1].map(i=>({label:"Cycle "+(i+1),beats:R.lehra.slice(i*8,i*8+8)}));START=0;LOOP=0;$("formWrap").hidden=true}
   SEQ=cycles.flatMap(c=>c.beats);LBL=cycles.flatMap(c=>c.beats.map(()=>c.label));
-  $("ttl").textContent=R.name.replace(/ \(.*\)/,"")+" · "+TAAL.name;$("info").textContent=R.info;
-  $("sub").textContent=`${TAAL.n} matras · ${SEQ.length/TAAL.n} cycles`;$("note1").textContent=R.composed?"New compositions for practice, not traditional bandishes. ":R.forms?"Notation as written. ":"New composition for practice, not a traditional lehra. ";
-  $("raags").innerHTML=Object.entries(RAAGS).map(([k,r])=>`<button data-k="${k}" aria-pressed="${k===st.raag}">${r.name}</button>`).join("");
+  $("ttl").textContent=LAB[st.raag][0];$("info").textContent=R.info;
+  $("sub").textContent=[LAB[st.raag][1],TAAL.name+", "+TAAL.n+" matras",START%TAAL.n?"starts on beat "+(START%TAAL.n+1):"starts on sam"].filter(Boolean).join(" · ");$("note1").textContent=R.composed?"New compositions for practice, not traditional bandishes. ":R.forms?"Notation as written. ":"New composition for practice, not a traditional lehra. ";
+  renderPick();
   const n=TAAL.n,W=TAAL.row||8;let idx=0;
   $("nota").innerHTML=cycles.map(c=>`<div class="row-label">${c.label}</div>`+[...Array(Math.ceil(c.beats.length/W))].map((_,r)=>{const o=(r*W)%n;return `<div class="grid" style="grid-template-columns:repeat(${W},minmax(0,1fr))">${TAAL.head.slice(o,o+W).map(h=>`<div class="h">${h}</div>`).join("")}${c.beats.slice(r*W,r*W+W).map((b,i)=>`<div class="c${TAAL.vib.includes(o+i)?" sam":""}" id="b${idx++}">${b.every(x=>x==="-")?"–":b.map(swar).join("")}</div>`).join("")}</div>`}).join("")).join("");
   lit=-1;
@@ -243,7 +263,11 @@ $("bpm").value=st.bpm;$("bv").textContent=st.bpm;$("sa").value=st.sa;
 ["vL","vT","vD"].forEach(k=>$(k).value=st[k]);["onL","onT","onD","onB"].forEach(k=>$(k).checked=st[k]);
 
 let lit=-1;render();
-$("raags").onclick=e=>{const b=e.target.closest("button");if(!b)return;const was=playing;if(was)stop();st.raag=b.dataset.k;save();render();if(was)start()};
+const pickRaag=k=>{const was=playing;if(was)stop();st.raag=k;save();render();if(was)start()};
+$("pick").onchange=e=>pickRaag(e.target.value);
+$("taals").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.taalF=b.dataset.t;save();
+  const ok=k=>st.taalF==="all"||(RAAGS[k].taal||"keharwa")===st.taalF;
+  if(!ok(st.raag))pickRaag(Object.keys(RAAGS).find(ok));else renderPick()};
 let ctx,gL,gT,gD,gB,noise,timer,raf,lock,playing=false,beat=0,nextT=0,tanT=0,tanI=0,queue=[];
 const saHz=()=>440*2**(KEYS.find(k=>k[0]===st.sa)[1]/12);
 const freq=t=>{const{s,oct}=parse(t);return saHz()*2**(NOTE[s]/12+oct)};
