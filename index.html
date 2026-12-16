@@ -45,7 +45,18 @@ main{max-width:980px;margin:0 auto;padding:24px 16px 40px}
 <div class="top"><h1 id="ttl">Darbari Kanada · Keharwa</h1><span class="sub" id="sub"></span></div>
 <p class="sub" id="info"></p>
 <p class="sub"><span id="note1"></span>Komal swars are underlined, a dot below means mandra, a dot above means taar, – means hold.</p>
-<div id="nota"></div>
+<style>
+.counter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;background:var(--deep);border-radius:16px;padding:14px 18px;margin:6px 0 14px}
+.counter b{grid-row:span 2;font:400 clamp(56px,12vw,84px)/1 "Rozha One",serif;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.counter b.sam{color:var(--accent)}
+#cMark{font-weight:700;font-size:18px}#cInfo{color:var(--muted);font-size:15px}
+details.nota>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;list-style:none}
+details.nota>summary::-webkit-details-marker{display:none}
+details.nota>summary::before{content:"▸";margin-right:10px;transition:transform .15s}
+details.nota[open]>summary::before{transform:rotate(90deg)}
+</style>
+<div class="counter" aria-live="off"><b id="cNum">–</b><span id="cMark">Matra</span><span id="cInfo">Press Play</span></div>
+<details class="nota" id="notaBox"><summary>Show notation</summary><div id="nota"></div></details>
 
 <style>
 .ctl{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 20px;align-items:center;background:var(--deep);border-radius:16px;padding:18px}
@@ -58,7 +69,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:44px}
 .opts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px}
 .opt label{display:flex;align-items:center;gap:8px;font-weight:600}
 .opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
-select{height:44px;border-radius:10px;background:var(--cell);color:var(--ink);border:1px solid #6b2a40;padding:0 10px;font-size:16px}
+select{width:100%;max-width:100%;height:44px;border-radius:10px;background:var(--cell);color:var(--ink);border:1px solid #6b2a40;padding:0 10px;font-size:16px}
 .note{color:var(--muted);font-size:13px;margin-top:14px}
 @media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr)}#play{grid-row:auto;justify-self:center}}
 </style>
@@ -76,7 +87,7 @@ select{height:44px;border-radius:10px;background:var(--cell);color:var(--ink);bo
 <div class="opt"><label><input type="checkbox" id="onD" checked>Tanpura</label><input type="range" id="vD" min="0" max="100" value="45" aria-label="Tanpura volume"></div>
 </div>
 </section>
-<p class="note">Harmonium, violin, bowed and plucked psaltery, flute, tumbi, tabla and the sam bell are real recordings (the algoza is a stand-in built from two flutes) (the psalteries play an octave higher, softened, with a lower layer for body); the dayan is tuned to your Sa. The tanpura is still generated in the browser. Use headphones or a speaker for the tabla's bass. Komal Ga and Dha get a slow andolan.</p>
+<p class="note">Harmonium, violin, bowed and plucked psaltery, flute, tumbi, tabla and the sam bell are real recordings. The algoza is a stand-in built from two flutes; the psalteries play an octave higher, softened, with a lower layer for body; the dayan is tuned to your Sa. The tanpura is still generated in the browser. Use headphones or a speaker for the tabla's bass. Komal Ga and Dha get a slow andolan.</p>
 <p class="note">Samples: harmonium recorded by Donya Quick at Yale's Euterpea Studio (public domain, Freesound pack 330410); violin and flute from VSCO 2 Community Edition (public domain), the flute via <a href="https://github.com/Goodboycat/instrument-tones" style="color:var(--accent)">instrument-tones</a>; both edited and shared by Nicholaus Brosowsky in <a href="https://github.com/nbrosowsky/tonejs-instruments" style="color:var(--accent)">tonejs-instruments</a> (CC BY 3.0), trimmed here. Bowed and plucked psaltery from the Versilian Community Sample Library (<a href="https://github.com/sgossner/VCSL" style="color:var(--accent)">VCSL</a>, public domain), level-matched here. Tumbi by thgrund (<a href="https://github.com/thgrund/samples-tumbi" style="color:var(--accent)">samples-tumbi</a>, public domain). Tabla strokes by dio_333 and bell by AlaskaRobotics on Freesound (public domain), as bundled with <a href="https://github.com/sonic-pi-net/sonic-pi" style="color:var(--accent)">Sonic Pi</a>.</p>
 </main>
 
@@ -167,14 +178,14 @@ const TAALS={
  keharwa:{n:8,name:"Keharwa",theka:["Dha","Ge","Na","Ti","Na","Ka","Dhi","Na"],head:["1 (X)","2","3","4","5 (0)","6","7","8"],vib:[0,4]},
  teentaal:{n:16,name:"Teentaal",theka:["Dha","Dhin","Dhin","Dha","Dha","Dhin","Dhin","Dha","Dha","Tin","Tin","Ta","Ta","Dhin","Dhin","Dha"],
   head:["1 (X)","2","3","4","5 (2)","6","7","8","9 (0)","10","11","12","13 (3)","14","15","16"],vib:[0,4,8,12]}};
-let SEQ=[],TAAL=TAALS.keharwa,AND="",START=0,LOOP=0;
+let LBL=[],SEQ=[],TAAL=TAALS.keharwa,AND="",START=0,LOOP=0;
 function render(){
   const R=RAAGS[st.raag]||RAAGS.darbari;AND=R.andolan;TAAL=TAALS[R.taal||"keharwa"];
   let cycles;
   if(R.forms){const f=R.forms[st.form]||R.forms.full;cycles=f.c.map(k=>R.cy[k]);START=R.start;LOOP=R.loop;
     $("formWrap").hidden=false;$("form").innerHTML=Object.entries(R.forms).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");$("form").value=R.forms[st.form]?st.form:"full";}
   else{cycles=[0,1].map(i=>({label:"Cycle "+(i+1),beats:R.lehra.slice(i*8,i*8+8)}));START=0;LOOP=0;$("formWrap").hidden=true}
-  SEQ=cycles.flatMap(c=>c.beats);
+  SEQ=cycles.flatMap(c=>c.beats);LBL=cycles.flatMap(c=>c.beats.map(()=>c.label));
   $("ttl").textContent=R.name.replace(/ \(.*\)/,"")+" · "+TAAL.name;$("info").textContent=R.info;
   $("sub").textContent=`${TAAL.n} matras · ${SEQ.length/TAAL.n} cycles`;$("note1").textContent=R.composed?"New compositions for practice, not traditional bandishes. ":R.forms?"Notation as written. ":"New composition for practice, not a traditional lehra. ";
   $("raags").innerHTML=Object.entries(RAAGS).map(([k,r])=>`<button data-k="${k}" aria-pressed="${k===st.raag}">${r.name}</button>`).join("");
@@ -184,7 +195,7 @@ function render(){
 }
 $("sa").innerHTML=KEYS.map(([n])=>`<option>${n}</option>`).join("");
 
-let st={form:"full",raag:"darbari",inst:"h",bpm:80,sa:"C#4",vL:70,vT:60,vD:45,onL:true,onT:true,onD:true,onB:true};
+let st={showNota:false,form:"full",raag:"darbari",inst:"h",bpm:80,sa:"C#4",vL:70,vT:60,vD:45,onL:true,onT:true,onD:true,onB:true};
 try{Object.assign(st,JSON.parse(localStorage.getItem("lehra1")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("lehra1",JSON.stringify(st))}catch(e){}};
 $("bpm").value=st.bpm;$("bv").textContent=st.bpm;$("sa").value=st.sa;
@@ -290,9 +301,13 @@ function tick(){
   while(nextT<ahead){scheduleBeat(beat,nextT);queue.push({b:beat,t:nextT});nextT+=60/st.bpm;beat=nxt(beat)}
   while(tanT<ahead){pluck(saHz()*2**TAN[tanI],tanT);tanT+=1.1;tanI=(tanI+1)%4}
 }
+const MARK={keharwa:{0:"Sam (X)",4:"Khali (0)"},teentaal:{0:"Sam (X)",4:"Tali (2)",8:"Khali (0)",12:"Tali (3)"}};
+function showCount(b){const p=b%TAAL.n,mk=(MARK[TAAL===TAALS.teentaal?"teentaal":"keharwa"])[p];
+  $("cNum").textContent=p+1;$("cNum").className=p===0?"sam":"";$("cMark").textContent=mk||"Matra "+(p+1);
+  $("cInfo").textContent=`${LBL[b]||""} · beat ${b+1} of ${SEQ.length}`}
 function draw(){
   while(queue.length>1&&queue[1].t<=ctx.currentTime)queue.shift();
-  const q=queue[0];if(q&&q.t<=ctx.currentTime&&q.b!==lit){$("b"+lit)?.classList.remove("on");const el=$("b"+q.b);el.classList.add("on");if(q.b%TAAL.n===0||lit<0)el.scrollIntoView({block:"nearest",behavior:"smooth"});lit=q.b}
+  const q=queue[0];if(q&&q.t<=ctx.currentTime&&q.b!==lit){$("b"+lit)?.classList.remove("on");const el=$("b"+q.b);el.classList.add("on");if($("notaBox").open&&(q.b%TAAL.n===0||lit<0))el.scrollIntoView({block:"nearest",behavior:"smooth"});lit=q.b;showCount(q.b)}
   raf=requestAnimationFrame(draw);
 }
 async function start(){
@@ -304,7 +319,7 @@ async function start(){
 }
 function stop(){
   clearInterval(timer);cancelAnimationFrame(raf);playing=false;
-  $("b"+lit)?.classList.remove("on");lit=-1;
+  $("b"+lit)?.classList.remove("on");lit=-1;$("cNum").textContent="–";$("cNum").className="";$("cMark").textContent="Matra";$("cInfo").textContent="Press Play";
   const t=ctx.currentTime;[gL,gT,gD,gB].forEach(g=>{g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08)});
   setTimeout(vol,150);
   $("play").textContent="Play";$("play").setAttribute("aria-pressed","false");
@@ -318,6 +333,7 @@ $("sa").onchange=e=>{st.sa=e.target.value;save()};
 $("form").onchange=e=>{st.form=e.target.value;save();const was=playing;if(was)stop();render();if(was)start()};
 if(!["h","v","ps","pp","fl","ag","tb","s"].includes(st.inst))st.inst="h";
 $("inst").value=st.inst;
+$("notaBox").open=!!st.showNota;$("notaBox").ontoggle=()=>{st.showNota=$("notaBox").open;$("notaBox").querySelector("summary").textContent=st.showNota?"Hide notation":"Show notation";save()};$("notaBox").querySelector("summary").textContent=st.showNota?"Hide notation":"Show notation";
 $("inst").onchange=e=>{st.inst=e.target.value;save();$("load").textContent="";loadBank(bk(st.inst))};
 try{init();loadBank(bk(st.inst));loadTabla()}catch(e){}
 ["vL","vT","vD"].forEach(k=>$(k).oninput=e=>{st[k]=+e.target.value;vol();save()});
