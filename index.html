@@ -69,15 +69,15 @@ select{height:44px;border-radius:10px;background:var(--cell);color:var(--ink);bo
 <div class="opts">
 <div class="opt"><label for="sa">Sa</label><select id="sa"></select></div>
 <div class="opt" id="formWrap" hidden><label for="form">Section</label><select id="form"></select></div>
-<div class="opt"><label for="inst">Instrument</label><select id="inst"><option value="h">Harmonium (real)</option><option value="v">Violin (real)</option><option value="s">Synth</option></select><div id="load" class="note" style="margin:4px 0 0"></div></div>
+<div class="opt"><label for="inst">Instrument</label><select id="inst"><option value="h">Harmonium (real)</option><option value="v">Violin (real)</option><option value="sit">Sitar (real)</option><option value="s">Synth</option></select><div id="load" class="note" style="margin:4px 0 0"></div></div>
 <div class="opt"><label><input type="checkbox" id="onL" checked>Lehra</label><input type="range" id="vL" min="0" max="100" value="70" aria-label="Harmonium volume"></div>
 <div class="opt"><label><input type="checkbox" id="onT" checked>Tabla theka</label><input type="range" id="vT" min="0" max="100" value="60" aria-label="Tabla volume"></div>
 <div class="opt"><label><input type="checkbox" id="onB" checked>Bell on sam</label></div>
 <div class="opt"><label><input type="checkbox" id="onD" checked>Tanpura</label><input type="range" id="vD" min="0" max="100" value="45" aria-label="Tanpura volume"></div>
 </div>
 </section>
-<p class="note">Harmonium, violin, tabla and the sam bell are real recordings; the dayan is tuned to your Sa. The tanpura is still generated in the browser. Use headphones or a speaker for the tabla's bass. Komal Ga and Dha get a slow andolan.</p>
-<p class="note">Samples: harmonium recorded by Donya Quick at Yale's Euterpea Studio (public domain, Freesound pack 330410); violin from VSCO 2 Community Edition (public domain); both edited and shared by Nicholaus Brosowsky in <a href="https://github.com/nbrosowsky/tonejs-instruments" style="color:var(--accent)">tonejs-instruments</a> (CC BY 3.0), trimmed here. Tabla strokes by dio_333 and bell by AlaskaRobotics on Freesound (public domain), as bundled with <a href="https://github.com/sonic-pi-net/sonic-pi" style="color:var(--accent)">Sonic Pi</a>.</p>
+<p class="note">Harmonium, violin, sitar, tabla and the sam bell are real recordings; the dayan is tuned to your Sa. The tanpura is still generated in the browser. Use headphones or a speaker for the tabla's bass. Komal Ga and Dha get a slow andolan.</p>
+<p class="note">Samples: harmonium recorded by Donya Quick at Yale's Euterpea Studio (public domain, Freesound pack 330410); violin from VSCO 2 Community Edition (public domain); both edited and shared by Nicholaus Brosowsky in <a href="https://github.com/nbrosowsky/tonejs-instruments" style="color:var(--accent)">tonejs-instruments</a> (CC BY 3.0), trimmed here. Sitar from the Discord SFZ GM Bank (public domain), via <a href="https://github.com/Goodboycat/instrument-tones" style="color:var(--accent)">instrument-tones</a>, retuned there. Tabla strokes by dio_333 and bell by AlaskaRobotics on Freesound (public domain), as bundled with <a href="https://github.com/sonic-pi-net/sonic-pi" style="color:var(--accent)">Sonic Pi</a>.</p>
 </main>
 
 <script>
@@ -201,19 +201,22 @@ function init(){
 }
 function env(g,t,peak,att,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec)}
 const SAMP={h:"A2 A3 A4 As2 As3 As4 B2 B3 B4 C2 C3 C4 C5 Cs2 Cs3 Cs4 Cs5 D2 D3 D4 D5 Ds2 Ds3 Ds4 E2 E3 E4 F2 F3 F4 Fs2 Fs3 G2 G3 G4 Gs2 Gs3 Gs4",
-            v:"A3 A4 A5 A6 C4 C5 C6 C7 E4 E5 E6 G3 G4 G5 G6"};
+            v:"A3 A4 A5 A6 C4 C5 C6 C7 E4 E5 E6 G3 G4 G5 G6",
+            sit:"A2 A3 A4 C2 C3 C4 C5 D2 D3 D4 D5 E2 E3 E4 E5 F2 F3 F4 F5 G2 G3 G4 G5"};
+const CENTS={sit:{D5:-21,E5:23,F5:-23}}; // measured offsets of a few sitar notes, corrected on playback
+const INAME={h:"harmonium",v:"violin",sit:"sitar"};
 const BANK={},PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const midiOf=n=>PC[n[0]]+(n[1]==="s"?1:0)+12*(+n.slice(-1)+1);
 async function loadBank(k){
   if(BANK[k]||k==="s")return;BANK[k]={ready:false,list:[]};
   const names=SAMP[k].split(" ");let done=0;
-  const show=()=>{if(st.inst===k)$("load").textContent=done<names.length?`Loading ${k==="h"?"harmonium":"violin"}… ${done}/${names.length}`:""};show();
+  const show=()=>{if(st.inst===k)$("load").textContent=done<names.length?`Loading ${INAME[k]}… ${done}/${names.length}`:""};show();
   await Promise.all(names.map(async n=>{
     try{const buf=await ctx.decodeAudioData(await (await fetch(`s/${k}/${n}.mp3`)).arrayBuffer());
       const d=buf.getChannelData(0),w=Math.floor(buf.sampleRate*.01);let mx=0,rms=[];
       for(let i=0;i+w<Math.min(d.length,buf.sampleRate*1.5);i+=w){let s=0;for(let j=i;j<i+w;j++)s+=d[j]*d[j];s=Math.sqrt(s/w);rms.push(s);mx=Math.max(mx,s)}
       const on=Math.max(0,rms.findIndex(x=>x>mx*.3)-2)*.01;
-      BANK[k].list.push({m:midiOf(n),buf,off:on});
+      BANK[k].list.push({m:midiOf(n),buf,off:on,c:(CENTS[k]||{})[n]||0});
     }catch(e){}
     done++;show();
   }));
@@ -223,10 +226,10 @@ function sampled(f,t,dur,andolan,acc=1){
   const b=BANK[st.inst],m=69+12*Math.log2(f/440);
   const s=b.list.reduce((a,x)=>Math.abs(x.m-m)<Math.abs(a.m-m)?x:a);
   const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=s.buf;src.playbackRate.value=2**((m-s.m)/12);
-  src.connect(g);g.connect(gL);const end=t+dur,pk=(st.inst==="v"?.9:.7)*acc;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.015);g.gain.setValueAtTime(pk,end);g.gain.linearRampToValueAtTime(0,end+.08);
-  if(andolan){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=1.8;lg.gain.value=16;l.connect(lg);lg.connect(src.detune);src.detune.value=-12;l.start(t);l.stop(end+.1)}
-  src.start(t,s.off);src.stop(end+.1);
+  src.detune.value=-s.c;src.connect(g);g.connect(gL);const pl=st.inst==="sit",end=t+dur,rel=pl?.25:.08,pk=(st.inst==="v"?.9:pl?.8:.7)*acc;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+(pl?.005:.015));g.gain.setValueAtTime(pk,end);g.gain.linearRampToValueAtTime(0,end+rel);
+  if(andolan){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=1.8;lg.gain.value=16;l.connect(lg);lg.connect(src.detune);src.detune.value=-12-s.c;l.start(t);l.stop(end+rel)}
+  src.start(t,s.off);src.stop(end+rel+.02);
 }
 function reed(f,t,dur,andolan,acc=1){
   if(st.inst!=="s"&&BANK[st.inst]?.ready)return sampled(f,t,dur,andolan,acc);
