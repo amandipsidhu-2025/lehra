@@ -69,15 +69,15 @@ select{height:44px;border-radius:10px;background:var(--cell);color:var(--ink);bo
 <div class="opts">
 <div class="opt"><label for="sa">Sa</label><select id="sa"></select></div>
 <div class="opt" id="formWrap" hidden><label for="form">Section</label><select id="form"></select></div>
-<div class="opt"><label for="inst">Instrument</label><select id="inst"><option value="h">Harmonium (real)</option><option value="v">Violin (real)</option><option value="ps">Bowed psaltery (esraj-like)</option><option value="s">Synth</option></select><div id="load" class="note" style="margin:4px 0 0"></div></div>
+<div class="opt"><label for="inst">Instrument</label><select id="inst"><option value="h">Harmonium (real)</option><option value="v">Violin (real)</option><option value="ps">Bowed psaltery (esraj-like)</option><option value="pp">Plucked psaltery (santoor-like)</option><option value="fl">Flute (bansuri-like)</option><option value="s">Synth</option></select><div id="load" class="note" style="margin:4px 0 0"></div></div>
 <div class="opt"><label><input type="checkbox" id="onL" checked>Lehra</label><input type="range" id="vL" min="0" max="100" value="70" aria-label="Harmonium volume"></div>
 <div class="opt"><label><input type="checkbox" id="onT" checked>Tabla theka</label><input type="range" id="vT" min="0" max="100" value="60" aria-label="Tabla volume"></div>
 <div class="opt"><label><input type="checkbox" id="onB" checked>Bell on sam</label></div>
 <div class="opt"><label><input type="checkbox" id="onD" checked>Tanpura</label><input type="range" id="vD" min="0" max="100" value="45" aria-label="Tanpura volume"></div>
 </div>
 </section>
-<p class="note">Harmonium, violin, bowed psaltery, tabla and the sam bell are real recordings (the psaltery plays an octave higher, softened, with a quiet lower layer for body); the dayan is tuned to your Sa. The tanpura is still generated in the browser. Use headphones or a speaker for the tabla's bass. Komal Ga and Dha get a slow andolan.</p>
-<p class="note">Samples: harmonium recorded by Donya Quick at Yale's Euterpea Studio (public domain, Freesound pack 330410); violin from VSCO 2 Community Edition (public domain); both edited and shared by Nicholaus Brosowsky in <a href="https://github.com/nbrosowsky/tonejs-instruments" style="color:var(--accent)">tonejs-instruments</a> (CC BY 3.0), trimmed here. Bowed psaltery from the Versilian Community Sample Library (<a href="https://github.com/sgossner/VCSL" style="color:var(--accent)">VCSL</a>, public domain), level-matched here. Tabla strokes by dio_333 and bell by AlaskaRobotics on Freesound (public domain), as bundled with <a href="https://github.com/sonic-pi-net/sonic-pi" style="color:var(--accent)">Sonic Pi</a>.</p>
+<p class="note">Harmonium, violin, bowed and plucked psaltery, flute, tabla and the sam bell are real recordings (the psalteries play an octave higher, softened, with a lower layer for body); the dayan is tuned to your Sa. The tanpura is still generated in the browser. Use headphones or a speaker for the tabla's bass. Komal Ga and Dha get a slow andolan.</p>
+<p class="note">Samples: harmonium recorded by Donya Quick at Yale's Euterpea Studio (public domain, Freesound pack 330410); violin and flute from VSCO 2 Community Edition (public domain), the flute via <a href="https://github.com/Goodboycat/instrument-tones" style="color:var(--accent)">instrument-tones</a>; both edited and shared by Nicholaus Brosowsky in <a href="https://github.com/nbrosowsky/tonejs-instruments" style="color:var(--accent)">tonejs-instruments</a> (CC BY 3.0), trimmed here. Bowed and plucked psaltery from the Versilian Community Sample Library (<a href="https://github.com/sgossner/VCSL" style="color:var(--accent)">VCSL</a>, public domain), level-matched here. Tabla strokes by dio_333 and bell by AlaskaRobotics on Freesound (public domain), as bundled with <a href="https://github.com/sonic-pi-net/sonic-pi" style="color:var(--accent)">Sonic Pi</a>.</p>
 </main>
 
 <script>
@@ -202,11 +202,16 @@ function init(){
 function env(g,t,peak,att,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec)}
 const SAMP={h:"A2 A3 A4 As2 As3 As4 B2 B3 B4 C2 C3 C4 C5 Cs2 Cs3 Cs4 Cs5 D2 D3 D4 D5 Ds2 Ds3 Ds4 E2 E3 E4 F2 F3 F4 Fs2 Fs3 G2 G3 G4 Gs2 Gs3 Gs4",
             v:"A3 A4 A5 A6 C4 C5 C6 C7 E4 E5 E6 G3 G4 G5 G6",
-            ps:"As4 As5 C5 C6 D5 D6 E5 E6 Fs5 Fs6 Gs5"};
+            ps:"As4 As5 C5 C6 D5 D6 E5 E6 Fs5 Fs6 Gs5",
+            pp:"As4 As5 C5 C6 D5 D6 E5 E6 Fs5 Fs6 Gs5",
+            fl:"A4 A5 A6 C4 C5 C6 C7 E4 E5 E6"};
 const CENTS={};
-const INAME={h:"harmonium",v:"violin",ps:"bowed psaltery"};
+const INAME={h:"harmonium",v:"violin",ps:"bowed psaltery",pp:"plucked psaltery",fl:"flute"};
 // bowed psaltery: plays an octave above the harmonium (its lowest note is A#4); its bow swells slowly, so playback starts well into the note
-const OCT={ps:1},WIN={ps:3.5},TH={ps:.6};
+const OCT={ps:1,pp:1},WIN={ps:3.5},TH={ps:.6};
+// per-instrument level, release and tone layers [rate multiplier, level, lowpass Hz, presence cut]
+const LV={h:.7,v:.9,ps:.75,pp:.8,fl:.55},REL={pp:.3},
+ LAYERS={ps:[[1,1,1500,1],[2**(8/1200),.35,1300],[.5,.75,800]],pp:[[1,1,2200,1],[.5,.5,900]]};
 const BANK={},PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const midiOf=n=>PC[n[0]]+(n[1]==="s"?1:0)+12*(+n.slice(-1)+1);
 async function loadBank(k){
@@ -227,14 +232,14 @@ async function loadBank(k){
 function sampled(f,t,dur,andolan,acc=1){
   const b=BANK[st.inst],m=69+12*Math.log2(f/440)+12*(OCT[st.inst]||0);
   const s=b.list.reduce((a,x)=>Math.abs(x.m-m)<Math.abs(a.m-m)?x:a);
-  const ps=st.inst==="ps",end=t+dur,rel=.08,pk=(st.inst==="v"?.9:ps?.75:.7)*acc,rate=2**((m-s.m)/12);
+  const I=st.inst,end=t+dur,rel=REL[I]||.08,pk=(LV[I]||.7)*acc,rate=2**((m-s.m)/12);
   const g=ctx.createGain();g.connect(gL);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.015);g.gain.setValueAtTime(pk,end);g.gain.linearRampToValueAtTime(0,end+rel);
-  // bowed psaltery: dark lowpass, a slightly detuned double for a rustic, earthy width, and a strong octave-down layer for body
-  const layers=ps?[{r:rate,v:1,lp:1500},{r:rate*2**(8/1200),v:.35,lp:1300},{r:rate/2,v:.75,lp:800}]:[{r:rate,v:1}];
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+(REL[I]?.004:.015));g.gain.setValueAtTime(pk,end);g.gain.linearRampToValueAtTime(0,end+rel);
+  // psalteries: soften the bright top and add an octave-down layer for body (bowed also gets a slightly detuned double)
+  const layers=(LAYERS[I]||[[1,1]]).map(([r,v,lp,cut])=>({r:rate*r,v,lp,cut}));
   const srcs=layers.map(L=>{const src=ctx.createBufferSource();src.buffer=s.buf;src.playbackRate.value=L.r;src.detune.value=-s.c;
-    let node=src;if(L.lp){const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=L.lp;lp.Q.value=.5;node.connect(lp);node=lp;
-      if(L.v===1){const pe=ctx.createBiquadFilter();pe.type="peaking";pe.frequency.value=2500;pe.Q.value=.7;pe.gain.value=-9;node.connect(pe);node=pe}}
+    let node=src;if(L.lp){const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=L.lp;lp.Q.value=.5;node.connect(lp);node=lp}
+    if(L.cut){const pe=ctx.createBiquadFilter();pe.type="peaking";pe.frequency.value=2500;pe.Q.value=.7;pe.gain.value=-9;node.connect(pe);node=pe}
     const lg=ctx.createGain();lg.gain.value=L.v;node.connect(lg);lg.connect(g);return src});
   if(andolan){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=1.8;lg.gain.value=16;l.connect(lg);srcs.forEach(src=>{lg.connect(src.detune);src.detune.value=-12-s.c});l.start(t);l.stop(end+rel)}
   srcs.forEach(src=>{src.start(t,s.off);src.stop(end+rel+.02)});
@@ -301,7 +306,7 @@ $("bpm").oninput=e=>setB(+e.target.value);
 $("minus").onclick=()=>setB(st.bpm-2);$("plus").onclick=()=>setB(st.bpm+2);
 $("sa").onchange=e=>{st.sa=e.target.value;save()};
 $("form").onchange=e=>{st.form=e.target.value;save();const was=playing;if(was)stop();render();if(was)start()};
-if(!["h","v","ps","s"].includes(st.inst))st.inst="h";
+if(!["h","v","ps","pp","fl","s"].includes(st.inst))st.inst="h";
 $("inst").value=st.inst;
 $("inst").onchange=e=>{st.inst=e.target.value;save();$("load").textContent="";loadBank(st.inst)};
 try{init();loadBank(st.inst);loadTabla()}catch(e){}
