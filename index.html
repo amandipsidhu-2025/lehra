@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2b0c18">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="A simple lehra (nagma) player for tabla practice. It loops a melody on real recorded harmonium or violin in Keharwa taal, with full Keharwa bandishes (asthayi, antara, taans) in Darbari Kanada, Miyan ki Malhar, Bhairavi, Asa and Des and teentaal bandishes in Bhairavi and Bilawal with asthayi, antara and taans, with an optional tabla theka and tanpura drone, adjustable tempo and Sa, and an 8-matra notation grid that lights up the current beat. Works like a pocket lehra machine.">
+<meta name="claude:search" content="A simple lehra (nagma) player for tabla practice. It loops a melody on real recorded harmonium or violin in Keharwa taal, with full Keharwa bandishes (asthayi, antara, taans) in Darbari Kanada, Miyan ki Malhar, Bhairavi, Asa, Des and a Punjabi folk-style Pahari and teentaal bandishes in Bhairavi and Bilawal with asthayi, antara and taans, with an optional tabla theka and tanpura drone, adjustable tempo and Sa, and an 8-matra notation grid that lights up the current beat. Works like a pocket lehra machine.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -102,7 +102,10 @@ const RAAGS={
          ["S'"],["N","D"],["P"],["D","P"],["P","m"],["G","m"],["G","R"],[".D"]]},
  des:{name:"Des",info:"Khamaj thaat · up S R m P N S, down with komal Ni · R G .N S · night",andolan:"",
   lehra:[["S"],["R","m"],["P"],["m","G"],["R","m"],["P"],["m","P"],["N"],
-         ["S'"],["n","D"],["P"],["D","P"],["m","G"],["R","P"],["R","G"],[".N"]]}
+         ["S'"],["n","D"],["P"],["D","P"],["m","G"],["R","P"],["R","G"],[".N"]]},
+ pahari:{name:"Pahari (kali style)",info:"Folk raag: mostly S R G P D, mandra Dha and Pa, a touch of komal Ni coming down · written in a Punjabi kali/folk style · try 100–130 BPM",andolan:"",
+  lehra:[["P"],["D","P"],["G","P"],["D","S'"],["D","P"],["G","R"],["G","P"],["G","R"],
+         ["S"],["R","G"],["R","S"],[".D",".P"],[".D","S"],["R","G"],["P","G"],["R","G"]]}
 };
 const KEYS=[["A3",-12],["A#3",-11],["B3",-10],["C4",-9],["C#4",-8],["D4",-7],["D#4",-6],["E4",-5],["F4",-4],["F#4",-3],["G4",-2],["G#4",-1]];
 const $=id=>document.getElementById(id);
@@ -149,6 +152,9 @@ const KB={
  asa:{B:[["m","P"],["D","S'"],["S'"],["R'","S'"],["N","D"],["P","D"],["S'"],["N","D"],["P","m"],["G","R"],["G","m"],["P","D"],["P","m"],["G","m"],["G","R"],[".D"]],
   T1:[["S","R"],["m","P"],["D","S'"],["N","D"],["P","m"],["G","R"],["S","R"],["m","P"],["D","P"],["m","G"],["R","m"],["P","D"],["S'","N"],["D","P"],["m","G"],["R",".D"]],
   T2:[["R","m"],["P","D"],["P","m"],["G","R"],["m","P"],["D","S'"],["D","P"],["m","G"],["R","S"],[".D","S"],["R","m"],["P","D"],["N","D"],["P","m"],["G","R"],[".D"]]},
+ pahari:{B:[["S'"],["-"],["D","S'"],["R'","S'"],["D","P"],["G","P"],["D","S'"],["n","D"],["P"],["G","P"],["G","R"],["S",".D"],["S","R"],["G","P"],["P","G"],["R","G"]],
+  T1:[["S","R"],["G","P"],["D","P"],["G","R"],["S","R"],["G","P"],["D","S'"],["D","P"],["G","P"],["D","P"],["G","R"],["S",".D"],["S","R"],["S","R"],["G","R"],["R","G"]],
+  T2:[[".D","S"],["R","G"],["R","S"],[".D",".P"],[".D","S"],["R","G"],["P","D"],["S'","D"],["P","G"],["R","G"],["P","D"],["P","G"],["R","S"],[".D","S"],["P","G"],["R","G"]]},
  des:{B:[["m","P"],["N","S'"],["S'"],["R'","S'"],["n","D"],["P","D"],["m","P"],["N","S'"],["n","D"],["P","m"],["G","R"],["m","P"],["D","m"],["G","R"],["R","G"],[".N"]],
   T1:[["S","R"],["m","P"],["N","S'"],["n","D"],["P","m"],["G","R"],["R","m"],["P","N"],["S'","n"],["D","P"],["m","G"],["R","G"],[".N","S"],["R","m"],["G","R"],["G",".N"]],
   T2:[["R","m"],["P","N"],["S'","R'"],["S'","n"],["D","P"],["m","G"],["R","P"],["m","G"],["R","G"],[".N","S"],["R","m"],["P","N"],["S'","n"],["D","P"],["m","G"],["R",".N"]]}
