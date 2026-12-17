@@ -244,6 +244,16 @@ RAAGS.satnam={name:"Satnam Waheguru (Keharwa)",info:"Tune for Satnam Ji Waheguru
  forms:{full:{name:"Full",c:["L1","L2","L1","L2","L3","L4","L5","L6","L7","L8","L9","L10","L11","L12","L3","L4","L5","L6","L7","L8"]},
   asthayi:{name:"Asthayi",c:["L1","L2","L1","L2","L3","L4","L5","L6","L7","L8"]},antara:{name:"Antara",c:["L9","L10","L11","L12"]}}};
 
+// Asavari, Teentaal: tune of Dhan Dhan Ramdas Gur as sung by Bhai Bakshish Singh (notebook sketch). Sam on "Dhan".
+// Rows that did not add up to 16 beats are filled out with holds at the end of the row.
+RAAGS.dhandhan={name:"Dhan Dhan Ramdas Gur (Asavari, Teentaal)",info:"Shabad: Dhan Dhan Ramdas Gur · Raag Asavari (komal Ga, Dha, Ni) · Teentaal · sam on Dhan · after Bhai Bakshish Singh's rendition · rows 4, 5, 7 and 8 of the sketch were filled out with holds to make 16 beats · "+NBK,andolan:"",taal:"teentaal",start:0,loop:0,
+ cy:{R1:BT("Line 1","P P n - n,n g' - S' S' S' S' - S' S' - -"),R2:BT("Line 2","P P m - P m,n,P m - g - R - S S - -"),
+  R3:BT("Line 3","R - m - m - n - d - P - P P - -"),R4:BT("Line 4","P P - m P m,P - m,n,P - m - g - - - -"),
+  R5:BT("Line 5","R - R R - S - S S - - - - - - -"),R6:BT("Line 6","P P - n - n g' - S' - S' - S' S' - -"),
+  R7:BT("Line 7","m P - m,n,P - m - g - - - - - - - -"),R8:BT("Line 8","m - m,P P - m,g - - g - g,m - m - m,R -"),
+  R9:BT("Line 8 (end)","R - S S - - - - - - - - - - - -")},
+ forms:{full:{name:"Full",c:["R1","R2","R3","R4","R5","R6","R7","R8","R9"]}}};
+
 // Keharwa bandishes built on each lehra: asthayi = the lehra (2 cycles), antara (2 cycles), two dugun taans (2 cycles each).
 const KB={
  darbari:{B:[["m","P"],["n","S'"],["S'"],["-"],["d","n"],["S'","R'"],["S'"],["d","n"],["P"],["m","P"],["d","n"],["P","m"],["P","g"],["m","R"],["S"],[".d",".n"]],
@@ -283,8 +293,8 @@ let LBL=[],SEQ=[],TAAL=TAALS.keharwa,AND="",START=0,LOOP=0;
 const LAB={darbari:["Darbari Kanada",""],malhar:["Miyan ki Malhar",""],bhairavi:["Bhairavi",""],asa:["Asa",""],des:["Des",""],mand:["Mand",""],
  kavan:["Kavan Gunn","Raag Bhairavi"],shant:["Shant Payee","Raag Bilawal"],
  mitth:["Mitth Bolra Ji","Raag Asavari"],parmad:["Keval Ram Naam","Raag Gujri"],ikbin:["Ik Bin Doosar","Raag Dev Gandhari"],dhadhi:["Hau Dhadhi","Sri Raag"],
- malhar16:["Mian ki Malhar",""],des16:["Hamri Ganat Na Ganiya","Raag Des"],basant:["Basant Bahar",""],bhdadra:["Bhairavi",""],satnam:["Satnam Waheguru","Mixed raag"]};
-const GROUPS=[["Lehras",["darbari","malhar","bhairavi","asa","des","mand"]],["Bandishes",["kavan","shant"]],["Gurbani Sangeet reets",["mitth","parmad","ikbin","dhadhi"]],["Notebook",["des16","malhar16","basant","bhdadra","satnam"]]];
+ malhar16:["Mian ki Malhar",""],des16:["Hamri Ganat Na Ganiya","Raag Des"],basant:["Basant Bahar",""],bhdadra:["Bhairavi",""],satnam:["Satnam Waheguru","Mixed raag"],dhandhan:["Dhan Dhan Ramdas Gur","Raag Asavari"]};
+const GROUPS=[["Lehras",["darbari","malhar","bhairavi","asa","des","mand"]],["Bandishes",["kavan","shant"]],["Gurbani Sangeet reets",["mitth","parmad","ikbin","dhadhi"]],["Notebook",["dhandhan","des16","malhar16","basant","bhdadra","satnam"]]];
 function renderPick(){
   const f=st.taalF||"all",ok=k=>f==="all"||(RAAGS[k].taal||"keharwa")===f;
   const used=[...new Set(Object.values(RAAGS).map(r=>r.taal||"keharwa"))],order=["keharwa","dadra","teentaal","rupak","ektaal"].filter(t=>used.includes(t));
