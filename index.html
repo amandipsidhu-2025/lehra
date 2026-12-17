@@ -195,6 +195,55 @@ RAAGS.dhadhi={name:"Hau Dhadhi (Sri Raag, Ektaal)",info:"Shabad: Hau Dhadhi Har 
  forms:{full:{name:"Full: asthayi 2x, antara 2x",c:["A0","A1","A2","A1","B1","B2","B1","B2","A2","A1","A2"]},
   asthayi:{name:"Asthayi",c:["A0","A1","A2"]},antara:{name:"Antara",c:["B1","B2"],start:0,loop:0}}};
 
+// ---- Notebook compositions (transcribed from handwritten practice notebook pages) ----
+const NBK="Notation from a practice notebook";
+// Mian ki Malhar, Teentaal (notebook, Nov 2020). Lowercase g/n = komal. Starts on beat 15.
+RAAGS.malhar16={name:"Mian ki Malhar (Teentaal)",info:"Raag Mian ki Malhar (komal Ga, both Ni) · Teentaal · starts on beat 15 · "+NBK,andolan:"",taal:"teentaal",start:14,loop:16,
+ cy:{P0:BT("Asthayi","- - - - - - - - - - - - - - m P"),
+  A1:BT("Asthayi","P,S' N,S' n,P m,g - m m,g m R - S S - R .n S"),A2:BT("Asthayi","R - - - - g g m R R S S - - m P"),
+  A3:BT("Asthayi (back to start)","P,R' - R' S' S' - S' S' n - n P - - m P"),A3B:BT("Asthayi → into Antara","P,R' - R' S' S' - S' S' n - n P - m m P"),
+  BP:BT("Antara","- - - - - - - - - - - - - m m P"),
+  B1:BT("Antara","S' - - - - S' S' R' N - S' - - N N S'"),B2:BT("Antara (again)","R' - R' - - g' g' m' R' - S' - - m m P"),
+  B2A:BT("Antara → back to Asthayi","R' - R' - - g' g' m' R' - S' - - - m P")},
+ forms:{full:{name:"Full: asthayi 2x, antara 2x",c:["P0","A1","A2","A3","A1","A2","A3B","B1","B2","B1","B2A","A1","A2","A3"]},
+  asthayi:{name:"Asthayi",c:["P0","A1","A2","A3"]},antara:{name:"Antara",c:["BP","B1","B2"],start:13,loop:16}}};
+// Des, Teentaal: Hamri Ganat Na Ganiya Kaayi (notebook). Lowercase n = komal Ni. Mukhda on beat 9.
+RAAGS.des16={name:"Hamri Ganat Na Ganiya (Des, Teentaal)",info:"Shabad: Hamri Ganat Na Ganiya Kaayi · Raag Des (komal Ni coming down) · Teentaal · mukhda on beat 9 · "+NBK,andolan:"",taal:"teentaal",start:8,loop:16,
+ cy:{P0:BT("Asthayi","- - - - - - - - - D P m R G,R .N S"),
+  C1:BT("Asthayi","R R m - - m P,N S' - D P m R G,R .N S"),C2:BT("Asthayi","R R,m G,R - - m P,N S' - N,N N - S' - S' S'"),
+  C3:BT("Asthayi (back to start)","P,N S',R' - - n - D P - D P m R G,R .N S"),C3B:BT("Asthayi → into Antara","P,N S',R' - - n - D P - m,R - m P - N -"),
+  BP:BT("Antara","- - - - - - - - - m,R - m P - N -"),
+  B1:BT("Antara","S' - S' S' - m,P N,S' R' - N,N - N S' - N,R' S'"),
+  B2:BT("Antara (repeat line)","n - D P - D,P,m,P S',N,R',S' N,S' N N,N - N S' - N,R' S'"),
+  B3:BT("Antara → back to Asthayi","n - D P D,P n,D P,m G,R S D P m R G,R .N S")},
+ forms:{full:{name:"Full: asthayi 2x, antara",c:["P0","C1","C2","C3","C1","C2","C3B","B1","B2","B3","C1","C2","C3"]},
+  asthayi:{name:"Asthayi",c:["P0","C1","C2","C3"]},antara:{name:"Antara",c:["BP","B1","B2"],start:8,loop:32}}};
+// Basant Bahar, Teentaal (notebook, Dec 2018). M with a bar = tivra. Mukhda on beat 9.
+RAAGS.basant={name:"Basant Bahar (Teentaal)",info:"Raag Basant Bahar · Teentaal · mukhda on beat 9 · swars as written in the notebook (no komal marks) · "+NBK,andolan:"",taal:"teentaal",start:8,loop:16,
+ cy:{P0:BT("Asthayi","- - - - - - - - - N,S' - S' S' S' S' -"),
+  C1:BT("Asthayi","N N N,D - D,N - D M G G G G M M D,M -"),C2:BT("Asthayi","D,N S' S' S' S' - S' - - G,m - m m m m -"),
+  C3:BT("Asthayi","G m - G - R S - - m - m m M m G"),C4:BT("Antara","m m,N D - N,D - S' - - N,S' - S' S' - S',N -"),
+  C5:BT("Antara → back to start","N,D - - - M - m - - N,S' - S' S' S' S' -")},
+ forms:{full:{name:"Full",c:["P0","C1","C2","C3","C4","C5"]}}};
+// Bhairavi, Dadra (notebook, Oct 2018). Written in 3-beat groups.
+RAAGS.bhdadra={name:"Bhairavi (Dadra)",info:"Raag Bhairavi (komal Re, Ga, Dha, Ni) · Dadra, 6 matras · "+NBK,andolan:"",taal:"dadra",start:0,loop:0,
+ cy:{A1:BT("Asthayi","- .n .n .n - .d"),A2:BT("Asthayi","- .n .n .n S S"),A3:BT("Asthayi","- S r r,g - g"),A4:BT("Asthayi","- r S S - -"),
+  B1:BT("Antara","- m m g - m"),B2:BT("Antara","- - - m,n - d"),B3:BT("Antara","- - n n - S'"),B4:BT("Antara","- - n S' - S'"),
+  B5:BT("Antara","- - - g' - g'"),B6:BT("Antara","- - r' S' r',g',r' -"),B7:BT("Antara","S',n - - n n S'"),B8:BT("Antara","- - - - r' m'"),
+  B9:BT("Antara","g',r' - - S' - -"),B10:BT("Antara","r' - r' - n -"),B11:BT("Antara","d,m g - r - -"),B12:BT("Antara","- r r r - g"),
+  B13:BT("Antara → back to Asthayi","- S S - - -")},
+ forms:{full:{name:"Full: asthayi 2x, antara",c:["A1","A2","A3","A4","A1","A2","A3","A4","B1","B2","B3","B4","B5","B6","B7","B8","B9","B10","B11","B12","B13"]},
+  asthayi:{name:"Asthayi",c:["A1","A2","A3","A4"]},antara:{name:"Antara",c:["B1","B2","B3","B4","B5","B6","B7","B8","B9","B10","B11","B12","B13"]}}};
+// Tune for "Satnam Ji Waheguru Ji", Keharwa (notebook, 2020). Mixed raag. Lowercase n = komal Ni, M with a bar = tivra.
+RAAGS.satnam={name:"Satnam Waheguru (Keharwa)",info:"Tune for Satnam Ji Waheguru Ji · mixed raag · Keharwa · the notebook's colon marks before some swars are left out · "+NBK,andolan:"",taal:"keharwa",start:0,loop:0,
+ cy:{L1:BT("Asthayi","- S G R S .N,S,.N .D .N"),L2:BT("Asthayi","S S S - - - - -"),L3:BT("Asthayi","- G G G - G m P,D"),
+  L4:BT("Asthayi","G P,m G,m,G R,G - - - -"),L5:BT("Asthayi","- - G G - G m P,D"),L6:BT("Asthayi","G P,m G,m,G R,G,R S,R,S .N,S,.N .D .N"),
+  L7:BT("Asthayi","- S G R S .N,S,.N .D .N"),L8:BT("Asthayi","S S S - - - - -"),
+  L9:BT("Antara","- P P,P - - P,D,P G m"),L10:BT("Antara","G,m P,D P,D,P M,P - - - -"),L11:BT("Antara","- P,n D,P - - P,D,P G m"),
+  L12:BT("Antara → back to line 3","G,m P,D P,D,P M,P - - - -")},
+ forms:{full:{name:"Full",c:["L1","L2","L1","L2","L3","L4","L5","L6","L7","L8","L9","L10","L11","L12","L3","L4","L5","L6","L7","L8"]},
+  asthayi:{name:"Asthayi",c:["L1","L2","L1","L2","L3","L4","L5","L6","L7","L8"]},antara:{name:"Antara",c:["L9","L10","L11","L12"]}}};
+
 // Keharwa bandishes built on each lehra: asthayi = the lehra (2 cycles), antara (2 cycles), two dugun taans (2 cycles each).
 const KB={
  darbari:{B:[["m","P"],["n","S'"],["S'"],["-"],["d","n"],["S'","R'"],["S'"],["d","n"],["P"],["m","P"],["d","n"],["P","m"],["P","g"],["m","R"],["S"],[".d",".n"]],
@@ -224,6 +273,7 @@ const TAALS={
  keharwa:{n:8,name:"Keharwa",theka:["Dha","Ge","Na","Ti","Na","Ka","Dhi","Na"],head:["1 (X)","2","3","4","5 (0)","6","7","8"],vib:[0,4]},
  teentaal:{n:16,name:"Teentaal",theka:["Dha","Dhin","Dhin","Dha","Dha","Dhin","Dhin","Dha","Dha","Tin","Tin","Ta","Ta","Dhin","Dhin","Dha"],
   head:["1 (X)","2","3","4","5 (2)","6","7","8","9 (0)","10","11","12","13 (3)","14","15","16"],vib:[0,4,8,12]},
+ dadra:{n:6,name:"Dadra",theka:["Dha","Dhi","Na","Dha","Tin","Na"],head:["1 (X)","2","3","4 (0)","5","6"],vib:[0,3],row:6},
  rupak:{n:7,name:"Rupak",theka:["Tin","Tin","Na","Dhi","Na","Dhi","Na"],head:["1 (X/0)","2","3","4 (1)","5","6 (2)","7"],vib:[0,3,5],row:7},
  ektaal:{n:12,name:"Ektaal",theka:["Dhin","Dhin","Dha","Ti","Tin","Na","Ka","Ta","Dha","Ti","Dhi","Na"],
   head:["1 (X)","2","3 (0)","4","5 (2)","6","7 (0)","8","9 (3)","10","11 (4)","12"],vib:[0,2,4,6,8,10],row:6}};
@@ -232,11 +282,12 @@ let LBL=[],SEQ=[],TAAL=TAALS.keharwa,AND="",START=0,LOOP=0;
 // picker labels: [title, raag line]
 const LAB={darbari:["Darbari Kanada",""],malhar:["Miyan ki Malhar",""],bhairavi:["Bhairavi",""],asa:["Asa",""],des:["Des",""],mand:["Mand",""],
  kavan:["Kavan Gunn","Raag Bhairavi"],shant:["Shant Payee","Raag Bilawal"],
- mitth:["Mitth Bolra Ji","Raag Asavari"],parmad:["Keval Ram Naam","Raag Gujri"],ikbin:["Ik Bin Doosar","Raag Dev Gandhari"],dhadhi:["Hau Dhadhi","Sri Raag"]};
-const GROUPS=[["Lehras",["darbari","malhar","bhairavi","asa","des","mand"]],["Bandishes",["kavan","shant"]],["Gurbani Sangeet reets",["mitth","parmad","ikbin","dhadhi"]]];
+ mitth:["Mitth Bolra Ji","Raag Asavari"],parmad:["Keval Ram Naam","Raag Gujri"],ikbin:["Ik Bin Doosar","Raag Dev Gandhari"],dhadhi:["Hau Dhadhi","Sri Raag"],
+ malhar16:["Mian ki Malhar",""],des16:["Hamri Ganat Na Ganiya","Raag Des"],basant:["Basant Bahar",""],bhdadra:["Bhairavi",""],satnam:["Satnam Waheguru","Mixed raag"]};
+const GROUPS=[["Lehras",["darbari","malhar","bhairavi","asa","des","mand"]],["Bandishes",["kavan","shant"]],["Gurbani Sangeet reets",["mitth","parmad","ikbin","dhadhi"]],["Notebook",["des16","malhar16","basant","bhdadra","satnam"]]];
 function renderPick(){
   const f=st.taalF||"all",ok=k=>f==="all"||(RAAGS[k].taal||"keharwa")===f;
-  const used=[...new Set(Object.values(RAAGS).map(r=>r.taal||"keharwa"))],order=["keharwa","teentaal","rupak","ektaal"].filter(t=>used.includes(t));
+  const used=[...new Set(Object.values(RAAGS).map(r=>r.taal||"keharwa"))],order=["keharwa","dadra","teentaal","rupak","ektaal"].filter(t=>used.includes(t));
   $("taals").innerHTML=[["all","All"],...order.map(t=>[t,TAALS[t].name])].map(([t,n])=>`<button data-t="${t}" aria-pressed="${t===f}">${n}</button>`).join("");
   $("pick").innerHTML=GROUPS.map(([g,ks])=>{const o=ks.filter(ok);return o.length?`<optgroup label="${g}">${o.map(k=>`<option value="${k}">${LAB[k][0]}${LAB[k][1]?" · "+LAB[k][1].replace("Raag ",""):""}${f==="all"?" · "+TAALS[RAAGS[k].taal||"keharwa"].name:""}</option>`).join("")}</optgroup>`:""}).join("");
   $("pick").value=st.raag}
@@ -376,7 +427,7 @@ function tick(){
 }
 // timer in a worker: not slowed down like page timers when the tab is in the background
 let worker=null;try{worker=new Worker(URL.createObjectURL(new Blob(["let i;onmessage=e=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),25)}"],{type:"text/javascript"})));worker.onmessage=()=>{if(playing)tick()}}catch(e){worker=null}
-const MARK={keharwa:{0:"Sam (X)",4:"Khali (0)"},teentaal:{0:"Sam (X)",4:"Tali (2)",8:"Khali (0)",12:"Tali (3)"},rupak:{0:"Sam (X/0)",3:"Tali (1)",5:"Tali (2)"},ektaal:{0:"Sam (X)",2:"Khali (0)",4:"Tali (2)",6:"Khali (0)",8:"Tali (3)",10:"Tali (4)"}};
+const MARK={keharwa:{0:"Sam (X)",4:"Khali (0)"},teentaal:{0:"Sam (X)",4:"Tali (2)",8:"Khali (0)",12:"Tali (3)"},dadra:{0:"Sam (X)",3:"Khali (0)"},rupak:{0:"Sam (X/0)",3:"Tali (1)",5:"Tali (2)"},ektaal:{0:"Sam (X)",2:"Khali (0)",4:"Tali (2)",6:"Khali (0)",8:"Tali (3)",10:"Tali (4)"}};
 function showCount(b){const p=b%TAAL.n,mk=(MARK[TAAL.key]||{})[p];
   $("cNum").textContent=p+1;$("cNum").className=p===0?"sam":"";$("cMark").textContent=mk||"Matra "+(p+1);
   $("cInfo").textContent=`${LBL[b]||""} · beat ${b+1} of ${SEQ.length}`}
